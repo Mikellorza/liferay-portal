@@ -281,6 +281,46 @@ describe('buildStructure', () => {
 		expect(structure.titleFieldName).toBe('name');
 	});
 
+	it('Restores the Schema.org configuration of the definition', () => {
+		let structure = buildStructure({
+			mainObjectDefinition: createObjectDefinition(),
+			objectDefinitions: {},
+			systemFieldNames: {},
+		});
+
+		expect(structure.schemaOrgData).toBeUndefined();
+
+		structure = buildStructure({
+			mainObjectDefinition: createObjectDefinition({
+				objectFields: [createObjectField({name: 'headline'})],
+				structuredData: {
+					structuredDataProperties: [
+						{fieldKey: 'headline', name: 'name'},
+						{
+							name: 'location',
+							structuredDataProperties: [
+								{name: 'name', value: 'Bilbao'},
+							],
+						},
+					],
+					type: 'Event',
+				},
+			}),
+			objectDefinitions: {},
+			systemFieldNames: {},
+		});
+
+		const [headline] = Array.from(structure.children.values());
+
+		expect(structure.schemaOrgData).toEqual({
+			mappings: {
+				'location.name': {value: 'Bilbao'},
+				'name': {fieldUuid: headline.uuid},
+			},
+			type: 'Event',
+		});
+	});
+
 	it('Maps object field business types to structure field types', () => {
 		const objectDefinition = buildObjectDefinition({
 			children: getChildren(SAMPLE_STRUCTURE_FIELDS),
