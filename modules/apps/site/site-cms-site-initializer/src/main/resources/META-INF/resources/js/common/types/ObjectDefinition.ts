@@ -119,12 +119,23 @@ export type ObjectDefinition = {
 	status?: {
 		code: number;
 	};
+	structuredData?: {
+		structuredDataProperties?: StructuredDataProperty[];
+		type: string;
+	};
 	system?: boolean;
 	titleObjectFieldName?: string;
 	workflowDefinitionLinks?: {
 		groupExternalReferenceCode: string;
 		workflowDefinitionName: string;
 	}[];
+};
+
+export type StructuredDataProperty = {
+	fieldKey?: string;
+	name: string;
+	structuredDataProperties?: StructuredDataProperty[];
+	value?: string;
 };
 
 export type ObjectDefinitions = Record<
