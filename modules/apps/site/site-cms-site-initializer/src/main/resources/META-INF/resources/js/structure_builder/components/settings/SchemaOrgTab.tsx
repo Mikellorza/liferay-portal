@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import ClayAlert from '@clayui/alert';
 import {Option, Picker} from '@clayui/core';
 import ClayDropDown from '@clayui/drop-down';
 import ClayForm from '@clayui/form';
@@ -27,6 +28,7 @@ import {
 	getCompatibleMappings,
 	getSchemaOrgPropertyPath,
 	getValidMappings,
+	hasUnmappedRequiredProperty,
 	isFieldCompatible,
 } from '../../utils/schemaOrgData';
 
@@ -41,6 +43,18 @@ const PICKER_MESSAGES = {
 	itemSelected: Liferay.Language.get('x-selected'),
 	scrollToBottomAriaLabel: Liferay.Language.get('scroll-to-bottom'),
 	scrollToTopAriaLabel: Liferay.Language.get('scroll-to-top'),
+};
+
+const REQUIRED_PROPERTIES_MESSAGES: Record<string, string> = {
+	Event: Liferay.Language.get(
+		'without-them-entries-of-x-will-not-appear-as-event-rich-results'
+	),
+	JobPosting: Liferay.Language.get(
+		'without-them-entries-of-x-will-not-appear-as-job-listings'
+	),
+	Product: Liferay.Language.get(
+		'without-them-entries-of-x-will-not-appear-as-product-snippets'
+	),
 };
 
 const SYSTEM_PROPERTY_DESCRIPTIONS: Record<string, string> = {
@@ -158,6 +172,7 @@ export default function SchemaOrgTab() {
 					fields={getOwnFields(children)}
 					mappings={mappings}
 					properties={type.properties}
+					structureLabel={getLocalizedValue(structure.label)}
 					typeName={type.name}
 				/>
 			) : (
@@ -175,11 +190,13 @@ function PropertyMappingPanel({
 	fields,
 	mappings,
 	properties,
+	structureLabel,
 	typeName,
 }: {
 	fields: Field[];
 	mappings: Mappings;
 	properties: SchemaOrgTypeProperty[];
+	structureLabel: string;
 	typeName: string;
 }) {
 	return (
@@ -195,6 +212,26 @@ function PropertyMappingPanel({
 			showCollapseIcon={true}
 		>
 			<ClayPanel.Body className="pt-3">
+				{hasUnmappedRequiredProperty({mappings, properties}) ? (
+					<ClayAlert
+						displayType="warning"
+						role={null}
+						title={Liferay.Language.get(
+							'map-all-required-properties'
+						)}
+					>
+						{`${sub(
+							REQUIRED_PROPERTIES_MESSAGES[typeName] ??
+								Liferay.Language.get(
+									'without-them-entries-of-x-will-not-appear-as-rich-results'
+								),
+							structureLabel
+						)} ${Liferay.Language.get(
+							'the-json-ld-is-still-generated-with-the-properties-that-are-mapped'
+						)}`}
+					</ClayAlert>
+				) : null}
+
 				<PropertyList
 					fields={fields}
 					key={typeName}
