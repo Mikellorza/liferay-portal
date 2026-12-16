@@ -293,6 +293,23 @@ describe('SchemaOrgTab', () => {
 		).toHaveTextContent(/^Venue$/);
 	});
 
+	it('shows as mapped only the properties mapped to a field', () => {
+		renderComponent({
+			mappings: {
+				description: {value: 'Live music'},
+				startDate: {fieldUuid: START.uuid},
+			},
+			type: 'Event',
+		});
+
+		expect(screen.getAllByText('mapped')).toHaveLength(1);
+		expect(
+			screen
+				.getByRole('combobox', {name: 'startDate required'})
+				.closest('.list-group-item')
+		).toHaveTextContent(/mapped$/);
+	});
+
 	it('maps a property to a field and unmaps it', async () => {
 		const {dispatch} = renderComponent({
 			mappings: {startDate: {fieldUuid: START.uuid}},
