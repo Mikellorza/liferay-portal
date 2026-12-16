@@ -157,6 +157,34 @@ export function getValidMappings({
 	);
 }
 
+export function hasUnmappedRequiredProperty({
+	mappings,
+	parentNames = [],
+	properties,
+}: {
+	mappings: Mappings;
+	parentNames?: string[];
+	properties: SchemaOrgTypeProperty[];
+}): boolean {
+	return properties.some((property) => {
+		if (!property.required || property.system) {
+			return false;
+		}
+
+		const names = [...parentNames, property.name];
+
+		if (property.properties) {
+			return hasUnmappedRequiredProperty({
+				mappings,
+				parentNames: names,
+				properties: property.properties,
+			});
+		}
+
+		return !mappings[getSchemaOrgPropertyPath(names)];
+	});
+}
+
 export function isFieldCompatible(
 	field: Field,
 	property: SchemaOrgTypeProperty
