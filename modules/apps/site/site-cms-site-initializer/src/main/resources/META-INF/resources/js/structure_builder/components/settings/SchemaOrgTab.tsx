@@ -25,6 +25,7 @@ import {Field} from '../../utils/field';
 import getOwnFields from '../../utils/getOwnFields';
 import {
 	getCompatibleMappings,
+	getSchemaOrgPropertyPath,
 	getValidMappings,
 	isFieldCompatible,
 } from '../../utils/schemaOrgData';
@@ -72,6 +73,10 @@ const MappingPickerTrigger = React.forwardRef<
 		{mandatoryField ? <MandatoryFieldMark /> : null}
 	</button>
 ));
+
+const getIndentationStyle = (depth: number) => ({
+	paddingLeft: `${1.25 * depth}rem`,
+});
 
 export default function SchemaOrgTab() {
 	const dispatch = useStateDispatch();
@@ -210,40 +215,136 @@ function PropertyList({
 	mappings: Mappings;
 	properties: SchemaOrgTypeProperty[];
 }) {
-	const sortedProperties = properties
-		.filter((property) => !property.properties)
-		.sort(
-			(property1, property2) =>
-				Number(Boolean(property2.required)) -
-				Number(Boolean(property1.required))
-		);
+	const listId = useId();
 
 	return (
 		<ClayList showQuickActionsOnHover={false}>
-			{sortedProperties.map((property) =>
-				property.system ? (
-					<SystemProperty key={property.name} property={property} />
-				) : (
+			{getPropertyRows(properties).map(({names, property, required}) => {
+				const depth = names.length - 1;
+
+				const nameIds = names.map(
+					(_, index) =>
+						`${listId}-${getSchemaOrgPropertyPath(
+							names.slice(0, index + 1)
+						)}`
+				);
+
+				const propertyPath = getSchemaOrgPropertyPath(names);
+
+				if (property.properties) {
+					return (
+						<PropertyGroup
+							depth={depth}
+							key={propertyPath}
+							nameId={nameIds[depth]}
+							property={property}
+							required={required}
+						/>
+					);
+				}
+
+				if (property.system) {
+					return (
+						<SystemProperty
+							depth={depth}
+							key={propertyPath}
+							property={property}
+						/>
+					);
+				}
+
+				return (
 					<PropertyMapping
+						depth={depth}
 						fields={fields}
-						key={property.name}
-						mapping={mappings[property.name]}
+						key={propertyPath}
+						mapping={mappings[propertyPath]}
+						nameIds={nameIds}
 						property={property}
+						propertyPath={propertyPath}
+						required={required}
 					/>
-				)
-			)}
+				);
+			})}
 		</ClayList>
 	);
 }
 
+function getPropertyRows(
+	properties: SchemaOrgTypeProperty[],
+	parentNames: string[] = [],
+	parentRequired = true
+): {names: string[]; property: SchemaOrgTypeProperty; required: boolean}[] {
+	return [...properties]
+		.sort(
+			(property1, property2) =>
+				(parentNames.length
+					? Number(Boolean(property1.properties)) -
+						Number(Boolean(property2.properties))
+					: 0) ||
+				Number(Boolean(property2.required)) -
+					Number(Boolean(property1.required))
+		)
+		.flatMap((property) => {
+			const names = [...parentNames, property.name];
+
+			const required = parentRequired && Boolean(property.required);
+
+			return [
+				{names, property, required},
+				...getPropertyRows(property.properties ?? [], names, required),
+			];
+		});
+}
+
+function PropertyGroup({
+	depth,
+	nameId,
+	property,
+	required,
+}: {
+	depth: number;
+	nameId: string;
+	property: SchemaOrgTypeProperty;
+	required: boolean;
+}) {
+	return (
+		<ClayList.Item header>
+			<div style={getIndentationStyle(depth)}>
+				<ClayList.ItemTitle className="mt-0">
+					<label className="mb-0">
+						<PropertyLabel
+							id={nameId}
+							name={property.name}
+							required={required}
+						/>
+					</label>
+				</ClayList.ItemTitle>
+
+				<ClayList.ItemText className="mt-1" subtext>
+					{property.type}
+				</ClayList.ItemText>
+			</div>
+		</ClayList.Item>
+	);
+}
+
 function PropertyMapping({
+	depth,
 	fields,
 	mapping,
+	nameIds,
 	property,
+	propertyPath,
+	required,
 }: {
+	depth: number;
 	fields: Field[];
 	mapping?: SchemaOrgMapping;
+	nameIds: string[];
 	property: SchemaOrgTypeProperty;
+	propertyPath: string;
+	required: boolean;
 }) {
 	const dispatch = useStateDispatch();
 
@@ -260,8 +361,6 @@ function PropertyMapping({
 			field.uuid === mappedFieldUuid || isFieldCompatible(field, property)
 	);
 
-	const required = Boolean(property.required);
-
 	const mappingRequired = required && !mapping && touched;
 
 	const selectedKey =
@@ -270,14 +369,20 @@ function PropertyMapping({
 	return (
 		<ClayList.Item className="align-items-center py-2" flex>
 			<ClayList.ItemField expand>
-				<ClayList.ItemTitle>
-					<label className="mb-0" htmlFor={selectId}>
-						<PropertyLabel
-							name={property.name}
-							required={required}
-						/>
-					</label>
-				</ClayList.ItemTitle>
+				<div style={getIndentationStyle(depth)}>
+					<ClayList.ItemTitle>
+						<label
+							className="mb-0"
+							htmlFor={selectId}
+							id={nameIds[depth]}
+						>
+							<PropertyLabel
+								name={property.name}
+								required={required}
+							/>
+						</label>
+					</ClayList.ItemTitle>
+				</div>
 			</ClayList.ItemField>
 
 			<ClayList.ItemField
@@ -287,6 +392,7 @@ function PropertyMapping({
 			>
 				<Picker
 					aria-describedby={mappingRequired ? feedbackId : undefined}
+					aria-labelledby={nameIds.join(' ')}
 					as={MappingPickerTrigger}
 					id={selectId}
 					mandatoryField={compatibleFields.some(
@@ -308,7 +414,7 @@ function PropertyMapping({
 
 						dispatch({
 							mapping: field && {fieldUuid: field.uuid},
-							propertyPath: property.name,
+							propertyPath,
 							type: 'set-schema-org-mapping',
 						});
 					}}
@@ -374,13 +480,21 @@ function MandatoryFieldMark() {
 	);
 }
 
-function SystemProperty({property}: {property: SchemaOrgTypeProperty}) {
+function SystemProperty({
+	depth,
+	property,
+}: {
+	depth: number;
+	property: SchemaOrgTypeProperty;
+}) {
 	return (
 		<ClayList.Item className="align-items-center py-2" flex>
 			<ClayList.ItemField expand>
-				<ClayList.ItemTitle>
-					<PropertyLabel name={property.name} required={false} />
-				</ClayList.ItemTitle>
+				<div style={getIndentationStyle(depth)}>
+					<ClayList.ItemTitle>
+						<PropertyLabel name={property.name} required={false} />
+					</ClayList.ItemTitle>
+				</div>
 			</ClayList.ItemField>
 
 			<ClayList.ItemField className="w-50">
@@ -395,10 +509,20 @@ function SystemProperty({property}: {property: SchemaOrgTypeProperty}) {
 	);
 }
 
-function PropertyLabel({name, required}: {name: string; required: boolean}) {
+function PropertyLabel({
+	id,
+	name,
+	required,
+}: {
+	id?: string;
+	name: string;
+	required: boolean;
+}) {
 	return (
 		<>
-			<span className="font-weight-semi-bold">{name}</span>
+			<span className="font-weight-semi-bold" id={id}>
+				{name}
+			</span>
 
 			{required ? <RequiredMark /> : null}
 		</>
