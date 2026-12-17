@@ -130,8 +130,13 @@ export default function buildObjectDefinition({
 	}
 
 	if (schemaOrgData) {
+		const schemaOrgType = config.schemaOrgTypes?.find(
+			({name}) => name === schemaOrgData.type
+		);
+
 		objectDefinition.structuredData = buildStructuredData({
 			children,
+			properties: schemaOrgType?.properties ?? [],
 			schemaOrgData,
 		});
 	}

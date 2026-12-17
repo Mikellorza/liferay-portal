@@ -21,6 +21,19 @@ jest.mock(
 		config: {
 			acceptedGroupExternalReferenceCodes:
 				'acceptedGroupExternalReferenceCodesConfig',
+			schemaOrgTypes: [
+				{
+					name: 'Event',
+					properties: [
+						{
+							name: 'location',
+							properties: [{fieldTypes: ['text'], name: 'name'}],
+							type: 'Place',
+						},
+						{fieldTypes: ['text'], name: 'name'},
+					],
+				},
+			],
 		},
 	})
 );
@@ -356,6 +369,7 @@ describe('buildObjectDefinition', () => {
 				{
 					name: 'location',
 					structuredDataProperties: [{name: 'name', value: 'Bilbao'}],
+					type: 'Place',
 				},
 				{fieldKey: 'textField', name: 'name'},
 			],

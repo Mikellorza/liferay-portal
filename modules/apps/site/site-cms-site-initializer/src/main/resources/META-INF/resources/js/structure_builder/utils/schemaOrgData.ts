@@ -35,9 +35,11 @@ const PROPERTY_PATH_SEPARATOR = '.';
 
 export function buildStructuredData({
 	children,
+	properties,
 	schemaOrgData,
 }: {
 	children: Structure['children'];
+	properties: SchemaOrgTypeProperty[];
 	schemaOrgData: NonNullable<Structure['schemaOrgData']>;
 }): ObjectDefinition['structuredData'] {
 	const fieldNames = new Map(
@@ -52,9 +54,19 @@ export function buildStructuredData({
 		const names = propertyPath.split(PROPERTY_PATH_SEPARATOR);
 
 		let siblings = structuredDataProperties;
+		let siblingProperties = properties;
 
 		for (const parentName of names.slice(0, -1)) {
-			siblings = getNestedProperties(siblings, parentName);
+			const parentProperty = siblingProperties.find(
+				(property) => property.name === parentName
+			);
+
+			siblings = getNestedProperties(
+				siblings,
+				parentName,
+				parentProperty?.type
+			);
+			siblingProperties = parentProperty?.properties ?? [];
 		}
 
 		const name = names[names.length - 1];
@@ -254,7 +266,8 @@ function getMappingEntries({
 
 function getNestedProperties(
 	structuredDataProperties: StructuredDataProperty[],
-	name: string
+	name: string,
+	type?: string
 ) {
 	const property = structuredDataProperties.find(
 		(property) => property.name === name
@@ -269,6 +282,7 @@ function getNestedProperties(
 	structuredDataProperties.push({
 		name,
 		structuredDataProperties: nestedProperties,
+		type,
 	});
 
 	return nestedProperties;

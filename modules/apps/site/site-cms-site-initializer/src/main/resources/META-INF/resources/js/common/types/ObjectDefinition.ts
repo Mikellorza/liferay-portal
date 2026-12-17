@@ -135,6 +135,7 @@ export type StructuredDataProperty = {
 	fieldKey?: string;
 	name: string;
 	structuredDataProperties?: StructuredDataProperty[];
+	type?: string;
 	value?: string;
 };
 

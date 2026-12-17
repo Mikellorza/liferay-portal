@@ -67,6 +67,7 @@ describe('buildStructuredData', () => {
 		expect(
 			buildStructuredData({
 				children: getChildren([title]),
+				properties: [],
 				schemaOrgData: {
 					mappings: {
 						eventStatus: {value: 'EventScheduled'},
@@ -95,6 +96,7 @@ describe('buildStructuredData', () => {
 		expect(
 			buildStructuredData({
 				children: getChildren([{...title, name: 'headline'}]),
+				properties: [],
 				schemaOrgData,
 			})
 		).toEqual({
@@ -103,7 +105,7 @@ describe('buildStructuredData', () => {
 		});
 	});
 
-	it('Groups nested properties under their parent', () => {
+	it('Groups nested properties under their parent with its type', () => {
 		const city = buildField('city');
 		const country = buildField('country');
 		const venue = buildField('venue');
@@ -111,6 +113,29 @@ describe('buildStructuredData', () => {
 		expect(
 			buildStructuredData({
 				children: getChildren([city, country, venue]),
+				properties: [
+					{
+						name: 'location',
+						properties: [
+							{
+								name: 'address',
+								properties: [
+									{
+										fieldTypes: ['text'],
+										name: 'addressCountry',
+									},
+									{
+										fieldTypes: ['text'],
+										name: 'addressLocality',
+									},
+								],
+								type: 'PostalAddress',
+							},
+							{fieldTypes: ['text'], name: 'name'},
+						],
+						type: 'Place',
+					},
+				],
 				schemaOrgData: {
 					mappings: {
 						'location.address.addressCountry': {
@@ -135,9 +160,11 @@ describe('buildStructuredData', () => {
 								{fieldKey: 'country', name: 'addressCountry'},
 								{fieldKey: 'city', name: 'addressLocality'},
 							],
+							type: 'PostalAddress',
 						},
 						{fieldKey: 'venue', name: 'name'},
 					],
+					type: 'Place',
 				},
 			],
 			type: 'Event',
@@ -151,6 +178,7 @@ describe('buildStructuredData', () => {
 		expect(
 			buildStructuredData({
 				children: getChildren([title, buildRepeatableGroup([nested])]),
+				properties: [],
 				schemaOrgData: {
 					mappings: {
 						'description': {value: ''},
@@ -240,8 +268,10 @@ describe('getSchemaOrgData', () => {
 											name: 'addressCountry',
 										},
 									],
+									type: 'PostalAddress',
 								},
 							],
+							type: 'Place',
 						},
 						{fieldKey: 'title', name: 'name'},
 					],
