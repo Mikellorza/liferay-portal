@@ -30,13 +30,13 @@ import Settings from './settings/Settings';
 export default function StructureBuilder({
 	config,
 	defaultLanguageLabels,
-	schemaOrgTypes,
+	layoutSEOStructuredDataTypes: schemaOrgTypes,
 	state,
 	systemObjectFieldNames: systemFieldNames,
 }: {
 	config: Config;
 	defaultLanguageLabels: DefaultLanguageLabels;
-	schemaOrgTypes?: SchemaOrgType[];
+	layoutSEOStructuredDataTypes?: SchemaOrgType[];
 	state: {
 		baseObjectDefinition?: ObjectDefinition | null;
 		mainObjectDefinition: ObjectDefinition;
