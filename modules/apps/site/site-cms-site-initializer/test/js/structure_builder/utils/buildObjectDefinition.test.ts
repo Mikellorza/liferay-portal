@@ -335,6 +335,34 @@ describe('buildObjectDefinition', () => {
 		]);
 	});
 
+	it('builds objectDefinition with the Schema.org configuration', () => {
+		const result = buildObjectDefinition({
+			children: getChildren([TEXT_FIELD]),
+			erc: 'structureERC',
+			label: {en_US: 'Structure'},
+			name: 'myStructure',
+			schemaOrgData: {
+				mappings: {
+					'location.name': {value: 'Bilbao'},
+					'name': {fieldUuid: TEXT_FIELD.uuid},
+				},
+				type: 'Event',
+			},
+			spaces: [],
+		});
+
+		expect(result.structuredData).toEqual({
+			structuredDataProperties: [
+				{
+					name: 'location',
+					structuredDataProperties: [{name: 'name', value: 'Bilbao'}],
+				},
+				{fieldKey: 'textField', name: 'name'},
+			],
+			type: 'Event',
+		});
+	});
+
 	it('builds objectDefinition with spaces and workflows selected', () => {
 		const result = buildObjectDefinition({
 			children: getChildren([TEXT_FIELD]),

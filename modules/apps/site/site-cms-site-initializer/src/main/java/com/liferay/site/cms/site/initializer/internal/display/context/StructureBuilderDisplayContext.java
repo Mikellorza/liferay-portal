@@ -202,8 +202,7 @@ public class StructureBuilderDisplayContext {
 				"repeatable-group", "rich-text", "select-from-list",
 				"select-related-content", "text", "title", "upload")
 		).put(
-			"layoutSEOStructuredDataTypes",
-			_getLayoutSEOStructuredDataTypesJSONArray()
+			"schemaOrgTypes", _getLayoutSEOStructuredDataTypesJSONArray()
 		).put(
 			"state",
 			JSONUtil.put(
