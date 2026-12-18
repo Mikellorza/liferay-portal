@@ -54,19 +54,13 @@ export function buildStructuredData({
 		const names = propertyPath.split(PROPERTY_PATH_SEPARATOR);
 
 		let siblings = structuredDataProperties;
-		let siblingProperties = properties;
 
-		for (const parentName of names.slice(0, -1)) {
-			const parentProperty = siblingProperties.find(
-				(property) => property.name === parentName
-			);
-
+		for (let index = 0; index < names.length - 1; index++) {
 			siblings = getNestedProperties(
 				siblings,
-				parentName,
-				parentProperty?.type
+				names[index],
+				findProperty(properties, names.slice(0, index + 1))?.type
 			);
-			siblingProperties = parentProperty?.properties ?? [];
 		}
 
 		const name = names[names.length - 1];
