@@ -120,6 +120,7 @@ export type ObjectDefinition = {
 		code: number;
 	};
 	structuredData?: {
+		enabled?: boolean;
 		structuredDataProperties?: StructuredDataProperty[];
 		type: string;
 	};

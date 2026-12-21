@@ -43,11 +43,13 @@ describe('buildStructuredData', () => {
 				fields: [title],
 				properties: [],
 				schemaOrgData: {
+					enabled: true,
 					mappings: {name: {fieldUuid: title.uuid}},
 					type: 'Event',
 				},
 			})
 		).toEqual({
+			enabled: true,
 			structuredDataProperties: [{fieldKey: 'title', name: 'name'}],
 			type: 'Event',
 		});
@@ -57,6 +59,7 @@ describe('buildStructuredData', () => {
 		const title = buildField('title');
 
 		const schemaOrgData = {
+			enabled: true,
 			mappings: {name: {fieldUuid: title.uuid}},
 			type: 'Event',
 		};
@@ -68,6 +71,7 @@ describe('buildStructuredData', () => {
 				schemaOrgData,
 			})
 		).toEqual({
+			enabled: true,
 			structuredDataProperties: [{fieldKey: 'headline', name: 'name'}],
 			type: 'Event',
 		});
@@ -105,6 +109,7 @@ describe('buildStructuredData', () => {
 					},
 				],
 				schemaOrgData: {
+					enabled: true,
 					mappings: {
 						'location.address.addressCountry': {
 							fieldUuid: country.uuid,
@@ -118,6 +123,7 @@ describe('buildStructuredData', () => {
 				},
 			})
 		).toEqual({
+			enabled: true,
 			structuredDataProperties: [
 				{
 					name: 'location',
@@ -139,6 +145,20 @@ describe('buildStructuredData', () => {
 		});
 	});
 
+	it('Sends whether Schema.org is enabled', () => {
+		expect(
+			buildStructuredData({
+				fields: [],
+				properties: [],
+				schemaOrgData: {enabled: false, mappings: {}, type: 'Event'},
+			})
+		).toEqual({
+			enabled: false,
+			structuredDataProperties: [],
+			type: 'Event',
+		});
+	});
+
 	it('Leaves out the properties without a field of the structure', () => {
 		const title = buildField('title');
 
@@ -147,6 +167,7 @@ describe('buildStructuredData', () => {
 				fields: [title],
 				properties: [],
 				schemaOrgData: {
+					enabled: true,
 					mappings: {
 						'location.name': {fieldUuid: getUuid()},
 						'name': {fieldUuid: title.uuid},
@@ -155,6 +176,7 @@ describe('buildStructuredData', () => {
 				},
 			})
 		).toEqual({
+			enabled: true,
 			structuredDataProperties: [{fieldKey: 'title', name: 'name'}],
 			type: 'Event',
 		});
@@ -220,6 +242,7 @@ describe('getSchemaOrgData', () => {
 			getSchemaOrgData({
 				fields: [country, title],
 				objectDefinition: getObjectDefinition({
+					enabled: true,
 					structuredDataProperties: [
 						{
 							name: 'location',
@@ -243,6 +266,7 @@ describe('getSchemaOrgData', () => {
 				}),
 			})
 		).toEqual({
+			enabled: true,
 			mappings: {
 				'location.address.addressCountry': {fieldUuid: country.uuid},
 				'name': {fieldUuid: title.uuid},
@@ -251,17 +275,30 @@ describe('getSchemaOrgData', () => {
 		});
 	});
 
+	it('Restores Schema.org as disabled', () => {
+		expect(
+			getSchemaOrgData({
+				fields: [],
+				objectDefinition: getObjectDefinition({
+					enabled: false,
+					type: 'Event',
+				}),
+			})
+		).toEqual({enabled: false, mappings: {}, type: 'Event'});
+	});
+
 	it('Treats a property mapped to a field that no longer exists as unmapped', () => {
 		expect(
 			getSchemaOrgData({
 				fields: [],
 				objectDefinition: getObjectDefinition({
+					enabled: true,
 					structuredDataProperties: [
 						{fieldKey: 'deleted', name: 'name'},
 					],
 					type: 'Event',
 				}),
 			})
-		).toEqual({mappings: {}, type: 'Event'});
+		).toEqual({enabled: true, mappings: {}, type: 'Event'});
 	});
 });

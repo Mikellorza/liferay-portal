@@ -131,7 +131,7 @@ export default function buildObjectDefinition({
 		];
 	}
 
-	if (schemaOrgData) {
+	if (schemaOrgData?.type) {
 		const schemaOrgType = config.layoutSEOStructuredDataTypes?.find(
 			({name}) => name === schemaOrgData.type
 		);

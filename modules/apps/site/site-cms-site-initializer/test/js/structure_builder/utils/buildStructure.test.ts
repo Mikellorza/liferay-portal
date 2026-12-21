@@ -294,6 +294,7 @@ describe('buildStructure', () => {
 			mainObjectDefinition: createObjectDefinition({
 				objectFields: [createObjectField({name: 'headline'})],
 				structuredData: {
+					enabled: true,
 					structuredDataProperties: [
 						{fieldKey: 'headline', name: 'name'},
 						{
@@ -313,6 +314,7 @@ describe('buildStructure', () => {
 		const [headline] = Array.from(structure.children.values());
 
 		expect(structure.schemaOrgData).toEqual({
+			enabled: true,
 			mappings: {
 				'location.name': {fieldUuid: headline.uuid},
 				'name': {fieldUuid: headline.uuid},

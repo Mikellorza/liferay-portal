@@ -49,7 +49,11 @@ export function buildStructuredData({
 		siblings.push({fieldKey: fieldNames.get(mapping.fieldUuid), name});
 	}
 
-	return {structuredDataProperties, type: schemaOrgData.type};
+	return {
+		enabled: schemaOrgData.enabled,
+		structuredDataProperties,
+		type: schemaOrgData.type,
+	};
 }
 
 export function getCompatibleMappings({
@@ -95,6 +99,7 @@ export function getSchemaOrgData({
 	const fieldUuids = new Map(fields.map((field) => [field.name, field.uuid]));
 
 	return {
+		enabled: structuredData.enabled ?? false,
 		mappings: Object.fromEntries(
 			getMappingEntries({
 				fieldUuids,

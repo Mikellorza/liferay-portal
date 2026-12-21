@@ -768,6 +768,7 @@ describe('StateContext Schema.org data', () => {
 			state: buildState({
 				children: [field],
 				schemaOrgData: {
+					enabled: true,
 					mappings: {description: {fieldUuid: field.uuid}},
 					type: 'Event',
 				},
@@ -783,6 +784,7 @@ describe('StateContext Schema.org data', () => {
 		});
 
 		expect(result.current.state.structure.schemaOrgData).toEqual({
+			enabled: true,
 			mappings: {
 				description: {fieldUuid: field.uuid},
 				name: {fieldUuid: field.uuid},
@@ -799,6 +801,7 @@ describe('StateContext Schema.org data', () => {
 		});
 
 		expect(result.current.state.structure.schemaOrgData).toEqual({
+			enabled: true,
 			mappings: {description: {fieldUuid: field.uuid}},
 			type: 'Event',
 		});
@@ -827,6 +830,7 @@ describe('StateContext Schema.org data', () => {
 			state: buildState({
 				children: [field],
 				schemaOrgData: {
+					enabled: true,
 					mappings: {name: {fieldUuid: field.uuid}},
 					type: 'Event',
 				},
@@ -835,12 +839,13 @@ describe('StateContext Schema.org data', () => {
 
 		act(() => {
 			result.current.dispatch({
-				schemaOrgData: {mappings: {}, type: 'Article'},
+				schemaOrgData: {enabled: true, mappings: {}, type: 'Article'},
 				type: 'set-schema-org-data',
 			});
 		});
 
 		expect(result.current.state.structure.schemaOrgData).toEqual({
+			enabled: true,
 			mappings: {},
 			type: 'Article',
 		});
