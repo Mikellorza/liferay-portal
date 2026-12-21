@@ -6,7 +6,7 @@
 import ClayAlert from '@clayui/alert';
 import {Option, Picker} from '@clayui/core';
 import ClayDropDown from '@clayui/drop-down';
-import ClayForm from '@clayui/form';
+import ClayForm, {ClayToggle} from '@clayui/form';
 import ClayList from '@clayui/list';
 import ClayPanel from '@clayui/panel';
 import {openConfirmModal} from '@liferay/layout-js-components-web';
@@ -96,9 +96,12 @@ export default function SchemaOrgTab() {
 	const structure = useSelector(selectStructure);
 	const structureLabel = useSelector(selectStructureLocalizedLabel);
 
+	const enabledHelpTextId = useId();
 	const typeSelectId = useId();
 
 	const {children, schemaOrgData} = structure;
+
+	const enabled = schemaOrgData?.enabled ?? false;
 
 	const mappings = getValidMappings({
 		children,
@@ -134,6 +137,7 @@ export default function SchemaOrgTab() {
 
 		dispatch({
 			schemaOrgData: {
+				enabled,
 				mappings: getCompatibleMappings({
 					children,
 					mappings,
@@ -148,39 +152,69 @@ export default function SchemaOrgTab() {
 	return (
 		<div>
 			<ClayForm.Group className="mb-4">
-				<label htmlFor={typeSelectId}>
-					{Liferay.Language.get('schema.org-type')}
-				</label>
-
-				<Picker
-					id={typeSelectId}
-					items={types}
-					messages={PICKER_MESSAGES}
-					onSelectionChange={(key: React.Key) =>
-						onTypeChange(String(key))
+				<ClayToggle
+					aria-describedby={enabledHelpTextId}
+					label={Liferay.Language.get('enable-schema.org')}
+					onToggle={(toggled) =>
+						dispatch({
+							schemaOrgData: {
+								...(schemaOrgData ?? {mappings: {}, type: ''}),
+								enabled: toggled,
+							},
+							type: 'set-schema-org-data',
+						})
 					}
-					placeholder={Liferay.Language.get('select-a-type')}
-					selectedKey={type?.name ?? ''}
-				>
-					{({name}) => <Option key={name}>{name}</Option>}
-				</Picker>
-			</ClayForm.Group>
-
-			{type ? (
-				<PropertyMappingPanel
-					fields={getOwnFields(children)}
-					mappings={mappings}
-					properties={type.properties}
-					structureLabel={structureLabel}
-					typeName={type.name}
+					toggled={enabled}
 				/>
-			) : (
-				<p className="text-secondary">
+
+				<p
+					className="mb-0 mt-1 small text-secondary"
+					id={enabledHelpTextId}
+				>
 					{Liferay.Language.get(
-						'no-markup-is-generated-until-a-type-is-chosen'
+						'this-adds-json-ld-to-the-page-head-of-each-entrys-default-display-page.-turn-it-off-if-your-pages-already-add-their-own.-the-mapping-is-kept-for-when-you-turn-it-back-on'
 					)}
 				</p>
-			)}
+			</ClayForm.Group>
+
+			{enabled ? (
+				<>
+					<ClayForm.Group className="mb-4">
+						<label htmlFor={typeSelectId}>
+							{Liferay.Language.get('schema.org-type')}
+						</label>
+
+						<Picker
+							id={typeSelectId}
+							items={types}
+							messages={PICKER_MESSAGES}
+							onSelectionChange={(key: React.Key) =>
+								onTypeChange(String(key))
+							}
+							placeholder={Liferay.Language.get('select-a-type')}
+							selectedKey={type?.name ?? ''}
+						>
+							{({name}) => <Option key={name}>{name}</Option>}
+						</Picker>
+					</ClayForm.Group>
+
+					{type ? (
+						<PropertyMappingPanel
+							fields={getOwnFields(children)}
+							mappings={mappings}
+							properties={type.properties}
+							structureLabel={structureLabel}
+							typeName={type.name}
+						/>
+					) : (
+						<p className="text-secondary">
+							{Liferay.Language.get(
+								'no-markup-is-generated-until-a-type-is-chosen'
+							)}
+						</p>
+					)}
+				</>
+			) : null}
 		</div>
 	);
 }

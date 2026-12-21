@@ -19,6 +19,7 @@ export type StructureSettings = {
 export type SchemaOrgMapping = {fieldUuid: Uuid};
 
 export type SchemaOrgData = {
+	enabled: boolean;
 	mappings: Record<string, SchemaOrgMapping>;
 	type: string;
 };

@@ -129,7 +129,7 @@ export default function buildObjectDefinition({
 		];
 	}
 
-	if (schemaOrgData) {
+	if (schemaOrgData?.type) {
 		const schemaOrgType = config.schemaOrgTypes?.find(
 			({name}) => name === schemaOrgData.type
 		);

@@ -151,8 +151,81 @@ describe('SchemaOrgTab', () => {
 		openConfirmModal.mockReset();
 	});
 
-	it('offers the Schema.org types and no mapping until a type is chosen', async () => {
+	it('disables Schema.org by default when the structure has no configuration', () => {
+		renderComponent();
+
+		expect(
+			screen.getByRole('switch', {name: 'enable-schema.org'})
+		).not.toBeChecked();
+		expect(
+			screen.getByRole('switch', {name: 'enable-schema.org'})
+		).toHaveAccessibleDescription(
+			'this-adds-json-ld-to-the-page-head-of-each-entrys-default-display-page.-turn-it-off-if-your-pages-already-add-their-own.-the-mapping-is-kept-for-when-you-turn-it-back-on'
+		);
+		expect(
+			screen.queryByLabelText('schema.org-type')
+		).not.toBeInTheDocument();
+	});
+
+	it('hides the type and the property mapping while Schema.org is disabled', () => {
+		renderComponent({
+			enabled: false,
+			mappings: {name: {fieldUuid: TITLE.uuid}},
+			type: 'Event',
+		});
+
+		expect(
+			screen.getByRole('switch', {name: 'enable-schema.org'})
+		).not.toBeChecked();
+		expect(
+			screen.queryByLabelText('schema.org-type')
+		).not.toBeInTheDocument();
+		expect(screen.queryByText('property-mapping')).not.toBeInTheDocument();
+		expect(
+			screen.queryByText('no-markup-is-generated-until-a-type-is-chosen')
+		).not.toBeInTheDocument();
+	});
+
+	it('keeps the type and its mappings when Schema.org is disabled', async () => {
+		const {dispatch} = renderComponent({
+			enabled: true,
+			mappings: {name: {fieldUuid: TITLE.uuid}},
+			type: 'Event',
+		});
+
+		await userEvent.click(
+			screen.getByRole('switch', {name: 'enable-schema.org'})
+		);
+
+		expect(dispatch).toHaveBeenCalledWith({
+			schemaOrgData: {
+				enabled: false,
+				mappings: {name: {fieldUuid: TITLE.uuid}},
+				type: 'Event',
+			},
+			type: 'set-schema-org-data',
+		});
+	});
+
+	it('enables Schema.org before a type is chosen', async () => {
 		const {dispatch} = renderComponent();
+
+		await userEvent.click(
+			screen.getByRole('switch', {name: 'enable-schema.org'})
+		);
+
+		expect(dispatch).toHaveBeenCalledWith({
+			schemaOrgData: {enabled: true, mappings: {}, type: ''},
+			type: 'set-schema-org-data',
+		});
+	});
+
+	it('offers the Schema.org types and no mapping until a type is chosen', async () => {
+		const {dispatch} = renderComponent({
+			enabled: true,
+			mappings: {},
+			type: '',
+		});
 
 		expect(
 			screen.getByText('no-markup-is-generated-until-a-type-is-chosen')
@@ -167,13 +240,13 @@ describe('SchemaOrgTab', () => {
 
 		expect(openConfirmModal).not.toHaveBeenCalled();
 		expect(dispatch).toHaveBeenCalledWith({
-			schemaOrgData: {mappings: {}, type: 'Event'},
+			schemaOrgData: {enabled: true, mappings: {}, type: 'Event'},
 			type: 'set-schema-org-data',
 		});
 	});
 
 	it('shows the property mapping once a type is chosen', () => {
-		renderComponent({mappings: {}, type: 'Event'});
+		renderComponent({enabled: true, mappings: {}, type: 'Event'});
 
 		expect(screen.getByText('property-mapping')).toBeInTheDocument();
 		expect(
@@ -183,6 +256,7 @@ describe('SchemaOrgTab', () => {
 
 	it('lists the required properties first and warns while they are unmapped', () => {
 		renderComponent({
+			enabled: true,
 			mappings: {name: {fieldUuid: TITLE.uuid}},
 			type: 'Event',
 		});
@@ -215,7 +289,7 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('asks for the mapping of a required property once its picker is closed without a selection', async () => {
-		renderComponent({mappings: {}, type: 'Event'});
+		renderComponent({enabled: true, mappings: {}, type: 'Event'});
 
 		const closePickerWithoutSelection = async (name: string) => {
 			await userEvent.click(screen.getByRole('combobox', {name}));
@@ -235,6 +309,7 @@ describe('SchemaOrgTab', () => {
 
 	it('warns while a required property of a nested type is unmapped', () => {
 		renderComponent({
+			enabled: true,
 			mappings: {
 				name: {fieldUuid: TITLE.uuid},
 				startDate: {fieldUuid: START.uuid},
@@ -249,6 +324,7 @@ describe('SchemaOrgTab', () => {
 
 	it('stops asking for mappings once every required property is mapped', () => {
 		renderComponent({
+			enabled: true,
 			mappings: {
 				'location.name': {fieldUuid: VENUE.uuid},
 				'name': {fieldUuid: TITLE.uuid},
@@ -264,7 +340,7 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('offers only the fields compatible with each property', async () => {
-		renderComponent({mappings: {}, type: 'Event'});
+		renderComponent({enabled: true, mappings: {}, type: 'Event'});
 
 		const getFieldLabels = async (name: string) => {
 			await userEvent.click(screen.getByRole('combobox', {name}));
@@ -295,6 +371,7 @@ describe('SchemaOrgTab', () => {
 
 	it('marks the required field in the picker once it is mapped', () => {
 		renderComponent({
+			enabled: true,
 			mappings: {
 				description: {fieldUuid: TITLE.uuid},
 				name: {fieldUuid: VENUE.uuid},
@@ -312,6 +389,7 @@ describe('SchemaOrgTab', () => {
 
 	it('shows as mapped only the properties mapped to a field', () => {
 		renderComponent({
+			enabled: true,
 			mappings: {startDate: {fieldUuid: START.uuid}},
 			type: 'Event',
 		});
@@ -330,6 +408,7 @@ describe('SchemaOrgTab', () => {
 
 	it('maps a property to a field and unmaps it', async () => {
 		const {dispatch} = renderComponent({
+			enabled: true,
 			mappings: {startDate: {fieldUuid: START.uuid}},
 			type: 'Event',
 		});
@@ -359,6 +438,7 @@ describe('SchemaOrgTab', () => {
 
 	it('ignores the current option of a property when it is chosen again', async () => {
 		const {dispatch} = renderComponent({
+			enabled: true,
 			mappings: {image: {fieldUuid: COVER.uuid}},
 			type: 'Event',
 		});
@@ -375,7 +455,11 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('maps the properties of a nested type under their parent', async () => {
-		const {dispatch} = renderComponent({mappings: {}, type: 'Event'});
+		const {dispatch} = renderComponent({
+			enabled: true,
+			mappings: {},
+			type: 'Event',
+		});
 
 		expect(screen.getByText('Organization')).toBeInTheDocument();
 
@@ -392,7 +476,11 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('maps the properties of a type nested in another nested type', async () => {
-		const {dispatch} = renderComponent({mappings: {}, type: 'Event'});
+		const {dispatch} = renderComponent({
+			enabled: true,
+			mappings: {},
+			type: 'Event',
+		});
 
 		expect(screen.getByText('PostalAddress')).toBeInTheDocument();
 
@@ -411,7 +499,7 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('announces as required only the required property, not the types it is nested in', () => {
-		renderComponent({mappings: {}, type: 'Event'});
+		renderComponent({enabled: true, mappings: {}, type: 'Event'});
 
 		expect(
 			screen.getByRole('combobox', {name: 'location name required'})
@@ -419,7 +507,7 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('shows a system property as generated instead of mappable', () => {
-		renderComponent({mappings: {}, type: 'Event'});
+		renderComponent({enabled: true, mappings: {}, type: 'Event'});
 
 		expect(
 			screen.getByText(
@@ -433,6 +521,7 @@ describe('SchemaOrgTab', () => {
 		openConfirmModal.mockResolvedValue(true);
 
 		const {dispatch} = renderComponent({
+			enabled: true,
 			mappings: {
 				image: {fieldUuid: COVER.uuid},
 				name: {fieldUuid: TITLE.uuid},
@@ -449,6 +538,7 @@ describe('SchemaOrgTab', () => {
 		);
 		expect(dispatch).toHaveBeenCalledWith({
 			schemaOrgData: {
+				enabled: true,
 				mappings: {image: {fieldUuid: COVER.uuid}},
 				type: 'Article',
 			},
@@ -460,6 +550,7 @@ describe('SchemaOrgTab', () => {
 		openConfirmModal.mockResolvedValue(false);
 
 		const {dispatch} = renderComponent({
+			enabled: true,
 			mappings: {name: {fieldUuid: TITLE.uuid}},
 			type: 'Event',
 		});
@@ -474,6 +565,7 @@ describe('SchemaOrgTab', () => {
 
 	it('ignores the current type when it is chosen again', async () => {
 		const {dispatch} = renderComponent({
+			enabled: true,
 			mappings: {name: {fieldUuid: TITLE.uuid}},
 			type: 'Event',
 		});
@@ -486,6 +578,7 @@ describe('SchemaOrgTab', () => {
 
 	it('changes the type without confirmation when the mapped fields no longer exist', async () => {
 		const {dispatch} = renderComponent({
+			enabled: true,
 			mappings: {image: {fieldUuid: getUuid()}},
 			type: 'Event',
 		});
@@ -494,13 +587,14 @@ describe('SchemaOrgTab', () => {
 
 		expect(openConfirmModal).not.toHaveBeenCalled();
 		expect(dispatch).toHaveBeenCalledWith({
-			schemaOrgData: {mappings: {}, type: 'Article'},
+			schemaOrgData: {enabled: true, mappings: {}, type: 'Article'},
 			type: 'set-schema-org-data',
 		});
 	});
 
 	it('has no accessibility violations', async () => {
 		const {container} = renderComponent({
+			enabled: true,
 			mappings: {name: {fieldUuid: TITLE.uuid}},
 			type: 'Event',
 		});

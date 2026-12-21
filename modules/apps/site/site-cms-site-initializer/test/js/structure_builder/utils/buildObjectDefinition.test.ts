@@ -355,6 +355,7 @@ describe('buildObjectDefinition', () => {
 			label: {en_US: 'Structure'},
 			name: 'myStructure',
 			schemaOrgData: {
+				enabled: true,
 				mappings: {
 					'location.name': {fieldUuid: TEXT_FIELD.uuid},
 					'name': {fieldUuid: TEXT_FIELD.uuid},
@@ -365,6 +366,7 @@ describe('buildObjectDefinition', () => {
 		});
 
 		expect(result.structuredData).toEqual({
+			enabled: true,
 			structuredDataProperties: [
 				{
 					name: 'location',
@@ -377,6 +379,19 @@ describe('buildObjectDefinition', () => {
 			],
 			type: 'Event',
 		});
+	});
+
+	it('builds objectDefinition without the Schema.org configuration while no type is chosen', () => {
+		const result = buildObjectDefinition({
+			children: getChildren([TEXT_FIELD]),
+			erc: 'structureERC',
+			label: {en_US: 'Structure'},
+			name: 'myStructure',
+			schemaOrgData: {enabled: false, mappings: {}, type: ''},
+			spaces: [],
+		});
+
+		expect(result.structuredData).toBeUndefined();
 	});
 
 	it('builds objectDefinition with spaces and workflows selected', () => {
