@@ -7,6 +7,10 @@
 
 <%@ include file="/init.jsp" %>
 
+<%
+LayoutsSEODisplayContext layoutsSEODisplayContext = (LayoutsSEODisplayContext)request.getAttribute(LayoutSEOWebKeys.LAYOUT_PAGE_LAYOUT_SEO_DISPLAY_CONTEXT);
+%>
+
 <h2 class="mb-4 text-7"><liferay-ui:message key="schema.org" /></h2>
 
 <clay:sheet
@@ -18,5 +22,13 @@
 		<p class="text-secondary">
 			<liferay-ui:message key="these-settings-describe-this-page-to-search-engines-with-schema.org-markup.-by-default,-the-properties-use-the-same-content-as-the-meta-tags.-pick-one-of-the-pages-custom-fields-or-a-custom-value-to-provide-different-content" />
 		</p>
+
+		<div>
+			<react:component
+				module="{SchemaOrgSettings} from layout-seo-web"
+				props="<%= layoutsSEODisplayContext.getSchemaOrgData() %>"
+				servletContext="<%= application %>"
+			/>
+		</div>
 	</clay:sheet-section>
 </clay:sheet>
