@@ -172,24 +172,40 @@ function getPropertyRows(
 	parentNames: string[] = [],
 	parentRequired = true
 ): PropertyRow[] {
-	return [...properties]
-		.sort(
-			(property1, property2) =>
-				(parentNames.length
-					? Number(Boolean(property1.properties)) -
-						Number(Boolean(property2.properties))
-					: 0) ||
-				Number(Boolean(property2.required)) -
-					Number(Boolean(property1.required))
-		)
-		.flatMap((property) => {
-			const names = [...parentNames, property.name];
+	const sortedProperties = sortProperties(
+		properties,
+		Boolean(parentNames.length)
+	);
 
-			const required = parentRequired && Boolean(property.required);
+	return sortedProperties.flatMap((property) => {
+		const names = [...parentNames, property.name];
 
-			return [
-				{names, property, required},
-				...getPropertyRows(property.properties ?? [], names, required),
-			];
-		});
+		const required = parentRequired && Boolean(property.required);
+
+		return [
+			{names, property, required},
+			...getPropertyRows(property.properties ?? [], names, required),
+		];
+	});
+}
+
+function sortProperties(
+	properties: SchemaOrgTypeProperty[],
+	isNested: boolean
+): SchemaOrgTypeProperty[] {
+	const sortedProperties = [
+		...properties.filter(({required}) => required),
+		...properties.filter(({required}) => !required),
+	];
+
+	if (!isNested) {
+		return sortedProperties;
+	}
+
+	// Place objects last so their siblings do not look like part of them
+
+	return [
+		...sortedProperties.filter(({properties}) => !properties),
+		...sortedProperties.filter(({properties}) => properties),
+	];
 }
