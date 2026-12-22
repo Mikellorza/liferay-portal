@@ -10,26 +10,10 @@ import {
 import {SchemaOrgTypeProperty} from '../types/SchemaOrgType';
 import {SchemaOrgData, SchemaOrgMapping, Structure} from '../types/Structure';
 import {Uuid} from '../types/Uuid';
-import {Field, FieldType} from './field';
+import {Field, getInfoFieldType} from './field';
 import getOwnFields from './getOwnFields';
 
 type Mappings = SchemaOrgData['mappings'];
-
-const INFO_FIELD_TYPES: Record<FieldType, string> = {
-	'boolean': 'boolean',
-	'date': 'date',
-	'datetime': 'date-time',
-	'decimal': 'number',
-	'email': 'email',
-	'integer': 'number',
-	'location': 'location',
-	'long-text': 'long-text',
-	'phone-number': 'phone-number',
-	'rich-text': 'html',
-	'select-from-list': 'select',
-	'text': 'text',
-	'upload': 'file',
-};
 
 const PROPERTY_PATH_SEPARATOR = '.';
 
@@ -157,12 +141,7 @@ export function isFieldCompatible(
 	field: Field,
 	property: SchemaOrgTypeProperty
 ) {
-	const infoFieldType =
-		'multiselection' in field && field.multiselection
-			? 'multiselect'
-			: INFO_FIELD_TYPES[field.type];
-
-	return Boolean(property.fieldTypes?.includes(infoFieldType));
+	return Boolean(property.fieldTypes?.includes(getInfoFieldType(field)));
 }
 
 function findProperty(
