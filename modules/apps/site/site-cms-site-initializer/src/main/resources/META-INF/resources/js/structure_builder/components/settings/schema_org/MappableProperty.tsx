@@ -16,6 +16,7 @@ import getLocalizedValue from '../../../../common/utils/getLocalizedValue';
 import {useStateDispatch} from '../../../contexts/StateContext';
 import {SchemaOrgTypeProperty} from '../../../types/SchemaOrgType';
 import {SchemaOrgMapping} from '../../../types/Structure';
+import {Uuid} from '../../../types/Uuid';
 import {Field} from '../../../utils/field';
 import getIndentationStyle from '../../../utils/getIndentationStyle';
 import {isFieldCompatible} from '../../../utils/schemaOrgData';
@@ -121,10 +122,11 @@ export default function MappableProperty({
 							return;
 						}
 
-						const field = fields.find(({uuid}) => uuid === key);
-
 						dispatch({
-							mapping: field && {fieldUuid: field.uuid},
+							mapping:
+								key === OPTION_UNMAPPED
+									? undefined
+									: {fieldUuid: key as Uuid},
 							propertyPath,
 							type: 'set-schema-org-mapping',
 						});
