@@ -59,7 +59,11 @@ const STRUCTURED_DATA = {
 	type: 'Article',
 };
 
-function renderComponent(structuredData = STRUCTURED_DATA) {
+function renderComponent(
+	structuredData: React.ComponentProps<
+		typeof SchemaOrgSettings
+	>['structuredData'] = STRUCTURED_DATA
+) {
 	return render(
 		<SchemaOrgSettings
 			fields={FIELDS}
@@ -299,6 +303,62 @@ describe('SchemaOrgSettings', () => {
 		await userEvent.click(mapButton);
 
 		expect(screen.queryByText('mapping-required')).not.toBeInTheDocument();
+	});
+
+	it('sends the structured data with the form', async () => {
+		const {container} = renderComponent({
+			...STRUCTURED_DATA,
+			structuredDataProperties: [
+				{fieldKey: 'title', name: 'name'},
+				{
+					name: 'location',
+					structuredDataProperties: [
+						{fieldKey: 'venue', name: 'name'},
+					],
+					type: 'Place',
+				},
+			],
+			type: 'Event',
+		});
+
+		await mapField(/^startDate/, 'eventDate');
+
+		const structuredDataInput = container.querySelector(
+			'input[name="_portlet_structuredData"]'
+		) as HTMLInputElement;
+
+		expect(JSON.parse(structuredDataInput.value)).toEqual({
+			enabled: true,
+			structuredDataProperties: [
+				{fieldKey: 'title', name: 'name'},
+				{
+					name: 'location',
+					structuredDataProperties: [
+						{fieldKey: 'venue', name: 'name'},
+					],
+					type: 'Place',
+				},
+				{fieldKey: 'eventDate', name: 'startDate'},
+			],
+			type: 'Event',
+		});
+	});
+
+	it('sends no type until one is chosen', () => {
+		const {container} = renderComponent({
+			...STRUCTURED_DATA,
+			type: '',
+		});
+
+		const structuredDataInput = container.querySelector(
+			'input[name="_portlet_structuredData"]'
+		) as HTMLInputElement;
+
+		expect(JSON.parse(structuredDataInput.value)).toEqual({
+			enabled: true,
+			structuredDataProperties: [],
+			type: '',
+		});
 	});
 
 	it('changes the type without asking when nothing is mapped', async () => {

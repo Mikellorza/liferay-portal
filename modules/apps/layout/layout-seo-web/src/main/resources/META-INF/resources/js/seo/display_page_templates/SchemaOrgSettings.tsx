@@ -12,6 +12,7 @@ import {
 	confirmSchemaOrgTypeChange,
 	filterCompatibleSchemaOrgMappings,
 	getSchemaOrgFieldKeyEntries,
+	getStructuredDataProperties,
 	isSchemaOrgPropertyCompatible,
 } from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
@@ -87,6 +88,21 @@ export default function SchemaOrgSettings({
 
 	return (
 		<>
+			<input
+				name={`${portletNamespace}structuredData`}
+				type="hidden"
+				value={JSON.stringify({
+					enabled,
+					structuredDataProperties: type
+						? getStructuredDataProperties({
+								fieldKeys: mappings,
+								properties: type.properties,
+							})
+						: [],
+					type: type?.name ?? '',
+				})}
+			/>
+
 			<ClayForm.Group className="mb-4">
 				<ClayToggle
 					aria-describedby={enabledHelpTextId}
