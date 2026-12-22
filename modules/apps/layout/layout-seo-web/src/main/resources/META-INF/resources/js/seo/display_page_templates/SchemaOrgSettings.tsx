@@ -7,10 +7,18 @@ import {Option, Picker} from '@clayui/core';
 import ClayForm, {ClayToggle} from '@clayui/form';
 import {
 	SchemaOrgType,
+	SchemaOrgTypeProperty,
 	StructuredDataProperty,
+	confirmSchemaOrgTypeChange,
+	filterCompatibleSchemaOrgMappings,
+	getSchemaOrgFieldKeyEntries,
+	isSchemaOrgPropertyCompatible,
 } from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
 import React, {useState} from 'react';
+
+import PropertyMappingPanel from './schema_org/PropertyMappingPanel';
+import {Field, Mappings, SelectedSource} from './schema_org/types';
 
 const PICKER_MESSAGES = {
 	itemDescribedby: Liferay.Language.get(
@@ -28,18 +36,54 @@ type StructuredData = {
 };
 
 interface Props {
+	fields: Field[];
+	portletNamespace: string;
+	selectedSource: SelectedSource;
 	structuredData: StructuredData;
 	types: SchemaOrgType[];
 }
 
-export default function SchemaOrgSettings({structuredData, types}: Props) {
+export default function SchemaOrgSettings({
+	fields,
+	portletNamespace,
+	selectedSource,
+	structuredData,
+	types,
+}: Props) {
 	const enabledHelpTextId = useId();
 	const typeSelectId = useId();
 
 	const [enabled, setEnabled] = useState(structuredData.enabled);
+	const [mappings, setMappings] = useState<Mappings>(() =>
+		getInitialMappings({fields, structuredData, types})
+	);
 	const [typeName, setTypeName] = useState(structuredData.type);
 
 	const type = types.find(({name}) => name === typeName);
+
+	const onTypeChange = async (name: string) => {
+		const nextType = types.find((type) => type.name === name);
+
+		if (!nextType || nextType === type) {
+			return;
+		}
+
+		if (
+			Object.keys(mappings).length &&
+			!(await confirmSchemaOrgTypeChange())
+		) {
+			return;
+		}
+
+		setMappings(
+			getCompatibleMappings({
+				fields,
+				mappings,
+				properties: nextType.properties,
+			})
+		);
+		setTypeName(name);
+	};
 
 	return (
 		<>
@@ -72,7 +116,7 @@ export default function SchemaOrgSettings({structuredData, types}: Props) {
 							items={types}
 							messages={PICKER_MESSAGES}
 							onSelectionChange={(key: React.Key) =>
-								setTypeName(String(key))
+								onTypeChange(String(key))
 							}
 							placeholder={Liferay.Language.get('select-a-type')}
 							selectedKey={type?.name ?? ''}
@@ -81,7 +125,21 @@ export default function SchemaOrgSettings({structuredData, types}: Props) {
 						</Picker>
 					</ClayForm.Group>
 
-					{type ? null : (
+					{type ? (
+						<PropertyMappingPanel
+							fields={fields}
+							key={type.name}
+							mappings={mappings}
+							onMappingChange={(propertyPath, fieldKey) =>
+								setMappings((mappings) =>
+									setMapping(mappings, propertyPath, fieldKey)
+								)
+							}
+							portletNamespace={portletNamespace}
+							properties={type.properties}
+							selectedSource={selectedSource}
+						/>
+					) : (
 						<p className="small text-secondary">
 							{Liferay.Language.get(
 								'no-markup-is-generated-until-a-type-is-chosen'
@@ -92,4 +150,65 @@ export default function SchemaOrgSettings({structuredData, types}: Props) {
 			) : null}
 		</>
 	);
+}
+
+function getCompatibleMappings({
+	fields,
+	mappings,
+	properties,
+}: {
+	fields: Field[];
+	mappings: Mappings;
+	properties: SchemaOrgTypeProperty[];
+}): Mappings {
+	return filterCompatibleSchemaOrgMappings({
+		isCompatible: (fieldKey, property) =>
+			fields.some(
+				(field) =>
+					field.key === fieldKey &&
+					isSchemaOrgPropertyCompatible(property, field.type)
+			),
+		mappings,
+		properties,
+	});
+}
+
+function getInitialMappings({
+	fields,
+	structuredData,
+	types,
+}: {
+	fields: Field[];
+	structuredData: StructuredData;
+	types: SchemaOrgType[];
+}): Mappings {
+	const type = types.find(({name}) => name === structuredData.type);
+
+	return getCompatibleMappings({
+		fields,
+		mappings: Object.fromEntries(
+			getSchemaOrgFieldKeyEntries({
+				structuredDataProperties:
+					structuredData.structuredDataProperties,
+			})
+		),
+		properties: type?.properties ?? [],
+	});
+}
+
+function setMapping(
+	mappings: Mappings,
+	propertyPath: string,
+	fieldKey?: string
+): Mappings {
+	const nextMappings = {...mappings};
+
+	if (fieldKey) {
+		nextMappings[propertyPath] = fieldKey;
+	}
+	else {
+		delete nextMappings[propertyPath];
+	}
+
+	return nextMappings;
 }

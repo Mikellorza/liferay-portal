@@ -16,6 +16,7 @@ function MappingSelector({
 	helpMessage,
 	label,
 	name,
+	onChange,
 	selectedFieldKey,
 	selectedSource,
 }) {
@@ -34,6 +35,8 @@ function MappingSelector({
 	const handleOnSelect = ({field, source}) => {
 		setSource(source);
 		setField(field);
+
+		onChange?.(field.key === UNMAPPED_OPTION.key ? undefined : field.key);
 	};
 
 	return (
@@ -57,7 +60,13 @@ function MappingSelector({
 						}${field.label}`}
 					/>
 
-					<ClayInput name={name} type="hidden" value={field.key} />
+					{onChange ? null : (
+						<ClayInput
+							name={name}
+							type="hidden"
+							value={field.key}
+						/>
+					)}
 				</ClayInput.GroupItem>
 
 				<ClayInput.GroupItem shrink>
@@ -83,8 +92,9 @@ function MappingSelector({
 
 MappingSelector.propTypes = {
 	fieldTypes: PropTypes.array,
-	helpMessage: PropTypes.string,
+	helpMessage: PropTypes.node,
 	name: PropTypes.string.isRequired,
+	onChange: PropTypes.func,
 	selectedFieldKey: PropTypes.string,
 	selectedSource: PropTypes.shape({
 		classNameLabel: PropTypes.string,

@@ -11,6 +11,10 @@
 LayoutsSEODisplayContext layoutsSEODisplayContext = (LayoutsSEODisplayContext)request.getAttribute(LayoutSEOWebKeys.LAYOUT_PAGE_LAYOUT_SEO_DISPLAY_CONTEXT);
 %>
 
+<liferay-util:html-top>
+	<aui:link hashedFile="<%= true %>" href="layout-seo-web/css/main.css" rel="stylesheet" type="text/css" />
+</liferay-util:html-top>
+
 <h2 class="mb-4 text-7"><liferay-ui:message key="schema.org" /></h2>
 
 <clay:sheet

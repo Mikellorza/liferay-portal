@@ -151,6 +151,52 @@ describe('MappingSelector', () => {
 		expect(input).toHaveValue('-- unmapped --');
 	});
 
+	it('notifies the selected field', async () => {
+		const onChange = jest.fn();
+
+		render(
+			<MappingSelector
+				{...baseProps}
+				onChange={onChange}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		await userEvent.click(screen.getByTitle('map[verb]'));
+
+		await userEvent.selectOptions(
+			screen.getByLabelText('field'),
+			'field-1'
+		);
+
+		await userEvent.click(screen.getByText('map-content'));
+
+		expect(onChange).toHaveBeenCalledWith('field-1');
+	});
+
+	it('notifies that the field is unmapped', async () => {
+		const onChange = jest.fn();
+
+		render(
+			<MappingSelector
+				{...baseProps}
+				onChange={onChange}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		await userEvent.click(screen.getByTitle('map[verb]'));
+
+		await userEvent.selectOptions(
+			screen.getByLabelText('field'),
+			'unmapped'
+		);
+
+		await userEvent.click(screen.getByText('map-content'));
+
+		expect(onChange).toHaveBeenCalledWith(undefined);
+	});
+
 	it('closes the panel clicking outside', async () => {
 		renderComponent();
 
@@ -167,5 +213,17 @@ describe('MappingSelector', () => {
 		expect(
 			document.querySelector('.dpt-mapping-panel')
 		).not.toBeInTheDocument();
+	});
+
+	it('posts no field when the selection is handled by onChange', () => {
+		render(
+			<MappingSelector
+				{...baseProps}
+				onChange={jest.fn()}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		expect(screen.queryByDisplayValue('field-2')).not.toBeInTheDocument();
 	});
 });

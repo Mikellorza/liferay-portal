@@ -505,7 +505,9 @@ public class LayoutsSEODisplayContext {
 	}
 
 	public Map<String, Object> getSchemaOrgData() throws Exception {
-		return HashMapBuilder.<String, Object>put(
+		return HashMapBuilder.<String, Object>putAll(
+			_getBaseSEOMappingData()
+		).put(
 			"structuredData",
 			JSONUtil.put(
 				"enabled", true
@@ -651,7 +653,12 @@ public class LayoutsSEODisplayContext {
 		InfoForm infoForm = _getInfoForm();
 
 		return HashMapBuilder.<String, Object>put(
-			"defaultLanguageId", _selLayout.getDefaultLanguageId()
+			"defaultLanguageId",
+			() -> {
+				Layout selLayout = getSelLayout();
+
+				return selLayout.getDefaultLanguageId();
+			}
 		).put(
 			"fields",
 			TransformUtil.transform(

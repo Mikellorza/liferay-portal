@@ -3,6 +3,8 @@
 		"@clayui/button": "^3.167.0",
 		"@clayui/core": "^3.167.0",
 		"@clayui/form": "^3.167.0",
+		"@clayui/icon": "^3.167.0",
+		"@clayui/panel": "^3.167.0",
 		"@liferay/frontend-js-react-web": "*",
 		"@liferay/layout-js-components-web": "*",
 		"classnames": "2.3.1",
