@@ -9,8 +9,9 @@ import React from 'react';
 import FieldPicker from '../../../common/components/forms/FieldPicker';
 import {config} from '../../config';
 import {useSelector, useStateDispatch} from '../../contexts/StateContext';
-import selectStructure from '../../selectors/selectStructure';
+import selectStructureChildren from '../../selectors/selectStructureChildren';
 import selectStructureLocalizedLabel from '../../selectors/selectStructureLocalizedLabel';
+import selectStructureSchemaOrgData from '../../selectors/selectStructureSchemaOrgData';
 import getOwnFields from '../../utils/getOwnFields';
 import {
 	getCompatibleMappings,
@@ -21,10 +22,9 @@ import PropertyMappingPanel from './schema_org/PropertyMappingPanel';
 export default function SchemaOrgTab() {
 	const dispatch = useStateDispatch();
 
-	const structure = useSelector(selectStructure);
+	const children = useSelector(selectStructureChildren);
+	const schemaOrgData = useSelector(selectStructureSchemaOrgData);
 	const structureLabel = useSelector(selectStructureLocalizedLabel);
-
-	const {children, schemaOrgData} = structure;
 
 	const fields = getOwnFields(children);
 
