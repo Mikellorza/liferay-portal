@@ -12,6 +12,11 @@ import React from 'react';
 import '@testing-library/jest-dom';
 
 import SchemaOrgTab from '../../../../src/main/resources/META-INF/resources/js/structure_builder/components/settings/SchemaOrgTab';
+import {
+	Config,
+	initializeConfig,
+} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/config';
+import {SchemaOrgType} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/types/SchemaOrgType';
 import {Structure} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/types/Structure';
 import {
 	Field,
@@ -24,72 +29,6 @@ jest.mock('@liferay/layout-js-components-web', () => ({
 	...jest.requireActual('@liferay/layout-js-components-web'),
 	openConfirmModal: jest.fn(),
 }));
-
-jest.mock(
-	'../../../../src/main/resources/META-INF/resources/js/structure_builder/config',
-	() => ({
-		config: {
-			schemaOrgTypes: [
-				{
-					name: 'Article',
-					properties: [
-						{fieldTypes: ['long-text', 'text'], name: 'headline'},
-						{fieldTypes: ['file', 'image'], name: 'image'},
-						{name: 'url', system: true},
-					],
-				},
-				{
-					name: 'Event',
-					properties: [
-						{
-							fieldTypes: ['html', 'long-text', 'text'],
-							name: 'description',
-						},
-						{fieldTypes: ['file', 'image'], name: 'image'},
-						{
-							name: 'location',
-							properties: [
-								{
-									name: 'address',
-									properties: [
-										{
-											fieldTypes: ['text'],
-											name: 'addressLocality',
-										},
-									],
-									type: 'PostalAddress',
-								},
-								{
-									fieldTypes: ['text'],
-									name: 'name',
-									required: true,
-								},
-							],
-							required: true,
-							type: 'Place',
-						},
-						{
-							fieldTypes: ['long-text', 'text'],
-							name: 'name',
-							required: true,
-						},
-						{
-							name: 'organizer',
-							properties: [{fieldTypes: ['text'], name: 'name'}],
-							type: 'Organization',
-						},
-						{
-							fieldTypes: ['date', 'date-time'],
-							name: 'startDate',
-							required: true,
-						},
-						{name: 'url', system: true},
-					],
-				},
-			],
-		},
-	})
-);
 
 const openConfirmModal = jest.requireMock('@liferay/layout-js-components-web')
 	.openConfirmModal as jest.Mock;
@@ -115,8 +54,71 @@ const START = buildField('Start', 'datetime');
 const TITLE = {...buildField('Title'), required: true};
 const VENUE = buildField('Venue');
 
+const SCHEMA_ORG_TYPES: SchemaOrgType[] = [
+	{
+		name: 'Article',
+		properties: [
+			{fieldTypes: ['long-text', 'text'], name: 'headline'},
+			{fieldTypes: ['file', 'image'], name: 'image'},
+			{name: 'url', system: true},
+		],
+	},
+	{
+		name: 'Event',
+		properties: [
+			{
+				fieldTypes: ['html', 'long-text', 'text'],
+				name: 'description',
+			},
+			{fieldTypes: ['file', 'image'], name: 'image'},
+			{
+				name: 'location',
+				properties: [
+					{
+						name: 'address',
+						properties: [
+							{
+								fieldTypes: ['text'],
+								name: 'addressLocality',
+							},
+						],
+						type: 'PostalAddress',
+					},
+					{
+						fieldTypes: ['text'],
+						name: 'name',
+						required: true,
+					},
+				],
+				required: true,
+				type: 'Place',
+			},
+			{
+				fieldTypes: ['long-text', 'text'],
+				name: 'name',
+				required: true,
+			},
+			{
+				name: 'organizer',
+				properties: [{fieldTypes: ['text'], name: 'name'}],
+				type: 'Organization',
+			},
+			{
+				fieldTypes: ['date', 'date-time'],
+				name: 'startDate',
+				required: true,
+			},
+			{name: 'url', system: true},
+		],
+	},
+];
+
 function renderComponent(schemaOrgData?: Structure['schemaOrgData']) {
 	const dispatch = jest.fn();
+
+	initializeConfig({
+		schemaOrgTypes: SCHEMA_ORG_TYPES,
+	} as Partial<Config> as Config);
 
 	const result = render(
 		<MockStateProvider
