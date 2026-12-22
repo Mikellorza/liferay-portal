@@ -211,7 +211,7 @@ describe('SchemaOrgTab', () => {
 		).toBeInTheDocument();
 		expect(
 			screen.getByText(
-				'without-them-entries-of-x-will-not-appear-as-event-rich-results the-json-ld-is-still-generated-with-the-properties-that-are-mapped'
+				'without-them-entries-of-x-will-not-appear-as-rich-results the-json-ld-is-still-generated-with-the-properties-that-are-mapped'
 			)
 		).toBeInTheDocument();
 	});
