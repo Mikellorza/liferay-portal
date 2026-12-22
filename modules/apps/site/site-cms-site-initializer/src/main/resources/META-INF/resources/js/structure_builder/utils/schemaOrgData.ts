@@ -11,29 +11,26 @@ import {SchemaOrgTypeProperty} from '../types/SchemaOrgType';
 import {SchemaOrgData, SchemaOrgMapping, Structure} from '../types/Structure';
 import {Uuid} from '../types/Uuid';
 import {Field, getInfoFieldType} from './field';
-import getOwnFields from './getOwnFields';
 
 type Mappings = SchemaOrgData['mappings'];
 
 const PROPERTY_PATH_SEPARATOR = '.';
 
 export function buildStructuredData({
-	children,
+	fields,
 	properties,
 	schemaOrgData,
 }: {
-	children: Structure['children'];
+	fields: Field[];
 	properties: SchemaOrgTypeProperty[];
 	schemaOrgData: SchemaOrgData;
 }): ObjectDefinition['structuredData'] {
-	const fieldNames = new Map(
-		getOwnFields(children).map((field) => [field.uuid, field.name])
-	);
+	const fieldNames = new Map(fields.map((field) => [field.uuid, field.name]));
 
 	const structuredDataProperties: StructuredDataProperty[] = [];
 
 	for (const [propertyPath, mapping] of Object.entries(
-		getValidMappings({children, mappings: schemaOrgData.mappings})
+		getValidMappings({fields, mappings: schemaOrgData.mappings})
 	)) {
 		const names = propertyPath.split(PROPERTY_PATH_SEPARATOR);
 
@@ -56,18 +53,14 @@ export function buildStructuredData({
 }
 
 export function getCompatibleMappings({
-	children,
+	fields,
 	mappings,
 	properties,
 }: {
-	children: Structure['children'];
+	fields: Field[];
 	mappings: Mappings;
 	properties: SchemaOrgTypeProperty[];
 }): Mappings {
-	const fields = new Map(
-		getOwnFields(children).map((field) => [field.uuid, field])
-	);
-
 	return Object.fromEntries(
 		Object.entries(mappings).filter(([propertyPath, mapping]) => {
 			const property = findProperty(
@@ -79,7 +72,7 @@ export function getCompatibleMappings({
 				return false;
 			}
 
-			const field = fields.get(mapping.fieldUuid);
+			const field = fields.find(({uuid}) => uuid === mapping.fieldUuid);
 
 			return Boolean(field && isFieldCompatible(field, property));
 		})
@@ -87,10 +80,10 @@ export function getCompatibleMappings({
 }
 
 export function getSchemaOrgData({
-	children,
+	fields,
 	objectDefinition,
 }: {
-	children: Structure['children'];
+	fields: Field[];
 	objectDefinition: ObjectDefinition;
 }): Structure['schemaOrgData'] {
 	const {structuredData} = objectDefinition;
@@ -99,9 +92,7 @@ export function getSchemaOrgData({
 		return undefined;
 	}
 
-	const fieldUuids = new Map(
-		getOwnFields(children).map((field) => [field.name, field.uuid])
-	);
+	const fieldUuids = new Map(fields.map((field) => [field.name, field.uuid]));
 
 	return {
 		mappings: Object.fromEntries(
@@ -120,15 +111,13 @@ export function getSchemaOrgPropertyPath(names: string[]) {
 }
 
 export function getValidMappings({
-	children,
+	fields,
 	mappings,
 }: {
-	children: Structure['children'];
+	fields: Field[];
 	mappings: Mappings;
 }): Mappings {
-	const fieldUuids = new Set(
-		getOwnFields(children).map((field) => field.uuid)
-	);
+	const fieldUuids = new Set(fields.map((field) => field.uuid));
 
 	return Object.fromEntries(
 		Object.entries(mappings).filter(([, mapping]) =>

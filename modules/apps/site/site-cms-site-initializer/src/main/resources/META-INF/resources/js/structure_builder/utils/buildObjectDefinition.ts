@@ -61,6 +61,8 @@ export default function buildObjectDefinition({
 	titleFieldName?: Structure['titleFieldName'];
 	workflows?: Structure['workflows'];
 }): ObjectDefinition {
+	const fields = getOwnFields(children);
+
 	const objectDefinition: ObjectDefinition = {
 		enableComments: true,
 		enableFriendlyURLCustomization: true,
@@ -73,7 +75,7 @@ export default function buildObjectDefinition({
 		enableObjectEntryVersioning: true,
 		externalReferenceCode: erc,
 		label,
-		objectFields: buildFields(getOwnFields(children)),
+		objectFields: buildFields(fields),
 		objectRelationships: buildRelationships({
 			referencedStructures: getReferencedStructures(children),
 			relatedContents: getRelatedContents(children),
@@ -135,7 +137,7 @@ export default function buildObjectDefinition({
 		);
 
 		objectDefinition.structuredData = buildStructuredData({
-			children,
+			fields,
 			properties: schemaOrgType?.properties ?? [],
 			schemaOrgData,
 		});

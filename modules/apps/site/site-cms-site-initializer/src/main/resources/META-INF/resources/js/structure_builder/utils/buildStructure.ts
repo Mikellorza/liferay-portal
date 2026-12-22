@@ -23,6 +23,7 @@ import {
 import {SystemFieldNames} from '../types/SystemFieldNames';
 import {Uuid} from '../types/Uuid';
 import {Field, FieldType, SelectFromListField} from './field';
+import getOwnFields from './getOwnFields';
 import getUuid from './getUuid';
 import isCustomObjectField from './isCustomObjectField';
 import isField from './isField';
@@ -62,7 +63,7 @@ export default function buildStructure({
 		name: mainObjectDefinition.name ?? '',
 		path: mainObjectDefinition.restContextPath ?? '',
 		schemaOrgData: getSchemaOrgData({
-			children,
+			fields: getOwnFields(children),
 			objectDefinition: mainObjectDefinition,
 		}),
 		settings: getSettings(mainObjectDefinition),

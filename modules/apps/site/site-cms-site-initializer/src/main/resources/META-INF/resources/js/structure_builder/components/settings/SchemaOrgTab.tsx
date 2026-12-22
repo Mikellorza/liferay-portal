@@ -26,8 +26,10 @@ export default function SchemaOrgTab() {
 
 	const {children, schemaOrgData} = structure;
 
+	const fields = getOwnFields(children);
+
 	const mappings = getValidMappings({
-		children,
+		fields,
 		mappings: schemaOrgData?.mappings ?? {},
 	});
 
@@ -61,7 +63,7 @@ export default function SchemaOrgTab() {
 		dispatch({
 			schemaOrgData: {
 				mappings: getCompatibleMappings({
-					children,
+					fields,
 					mappings,
 					properties: nextType.properties,
 				}),
@@ -86,7 +88,7 @@ export default function SchemaOrgTab() {
 
 			{type ? (
 				<PropertyMappingPanel
-					fields={getOwnFields(children)}
+					fields={fields}
 					mappings={mappings}
 					properties={type.properties}
 					structureLabel={structureLabel}
