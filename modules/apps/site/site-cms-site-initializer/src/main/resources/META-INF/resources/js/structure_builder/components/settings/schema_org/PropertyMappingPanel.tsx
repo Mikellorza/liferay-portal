@@ -18,18 +18,6 @@ import MappableProperty from './MappableProperty';
 import PropertyGroup from './PropertyGroup';
 import SystemProperty from './SystemProperty';
 
-const REQUIRED_PROPERTIES_MESSAGES: Record<string, string> = {
-	Event: Liferay.Language.get(
-		'without-them-entries-of-x-will-not-appear-as-event-rich-results'
-	),
-	JobPosting: Liferay.Language.get(
-		'without-them-entries-of-x-will-not-appear-as-job-listings'
-	),
-	Product: Liferay.Language.get(
-		'without-them-entries-of-x-will-not-appear-as-product-snippets'
-	),
-};
-
 type PropertyRow = {
 	names: string[];
 	property: SchemaOrgTypeProperty;
@@ -41,13 +29,11 @@ export default function PropertyMappingPanel({
 	mappings,
 	properties,
 	structureLabel,
-	typeName,
 }: {
 	fields: Field[];
 	mappings: SchemaOrgData['mappings'];
 	properties: SchemaOrgTypeProperty[];
 	structureLabel: string;
-	typeName: string;
 }) {
 	const rows = getPropertyRows(properties);
 
@@ -81,10 +67,9 @@ export default function PropertyMappingPanel({
 						)}
 					>
 						{`${sub(
-							REQUIRED_PROPERTIES_MESSAGES[typeName] ??
-								Liferay.Language.get(
-									'without-them-entries-of-x-will-not-appear-as-rich-results'
-								),
+							Liferay.Language.get(
+								'without-them-entries-of-x-will-not-appear-as-rich-results'
+							),
 							structureLabel
 						)} ${Liferay.Language.get(
 							'the-json-ld-is-still-generated-with-the-properties-that-are-mapped'
@@ -92,12 +77,7 @@ export default function PropertyMappingPanel({
 					</ClayAlert>
 				) : null}
 
-				<PropertyList
-					fields={fields}
-					key={typeName}
-					mappings={mappings}
-					rows={rows}
-				/>
+				<PropertyList fields={fields} mappings={mappings} rows={rows} />
 			</ClayPanel.Body>
 		</ClayPanel>
 	);

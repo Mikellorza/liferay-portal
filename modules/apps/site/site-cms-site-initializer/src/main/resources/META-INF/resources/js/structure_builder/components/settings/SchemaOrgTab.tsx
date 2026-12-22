@@ -89,10 +89,10 @@ export default function SchemaOrgTab() {
 			{type ? (
 				<PropertyMappingPanel
 					fields={fields}
+					key={type.name}
 					mappings={mappings}
 					properties={type.properties}
 					structureLabel={structureLabel}
-					typeName={type.name}
 				/>
 			) : (
 				<p className="text-secondary">
