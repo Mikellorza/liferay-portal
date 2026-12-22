@@ -17,6 +17,7 @@ function MappingSelector({
 	label,
 	name,
 	onChange,
+	onClose,
 	selectedFieldKey,
 	selectedSource,
 }) {
@@ -76,6 +77,7 @@ function MappingSelector({
 						fields={fields}
 						isActive={isActive}
 						name={name}
+						onClose={onClose}
 						onSelect={handleOnSelect}
 						source={{
 							...source,
@@ -95,6 +97,7 @@ MappingSelector.propTypes = {
 	helpMessage: PropTypes.node,
 	name: PropTypes.string.isRequired,
 	onChange: PropTypes.func,
+	onClose: PropTypes.func,
 	selectedFieldKey: PropTypes.string,
 	selectedSource: PropTypes.shape({
 		classNameLabel: PropTypes.string,

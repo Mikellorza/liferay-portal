@@ -8,7 +8,7 @@ import {
 	SchemaOrgTypeProperty,
 	isSchemaOrgPropertyCompatible,
 } from '@liferay/layout-js-components-web';
-import React from 'react';
+import React, {useState} from 'react';
 
 import MappingSelector from '../components/MappingSelector';
 import PropertyLabel from './PropertyLabel';
@@ -31,7 +31,9 @@ export default function MappableProperty({
 	required: boolean;
 	selectedSource: SelectedSource;
 }) {
-	const mappingRequired = required && !fieldKey;
+	const [touched, setTouched] = useState(false);
+
+	const mappingRequired = required && !fieldKey && touched;
 
 	return (
 		<div className={mappingRequired ? 'has-warning' : undefined}>
@@ -53,6 +55,7 @@ export default function MappableProperty({
 				}
 				name={name}
 				onChange={onChange}
+				onClose={() => setTouched(true)}
 				selectedFieldKey={fieldKey}
 				selectedSource={selectedSource}
 			/>

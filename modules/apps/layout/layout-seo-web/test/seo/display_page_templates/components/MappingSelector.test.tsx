@@ -197,6 +197,35 @@ describe('MappingSelector', () => {
 		expect(onChange).toHaveBeenCalledWith(undefined);
 	});
 
+	it('notifies that the panel is closed', async () => {
+		const onClose = jest.fn();
+
+		render(
+			<MappingSelector
+				{...baseProps}
+				onClose={onClose}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		const mappingButton = screen.getByTitle('map[verb]');
+
+		await userEvent.click(mappingButton);
+
+		expect(onClose).not.toHaveBeenCalled();
+
+		await userEvent.click(mappingButton);
+
+		expect(onClose).toHaveBeenCalledTimes(1);
+
+		await userEvent.click(mappingButton);
+		await userEvent.click(
+			screen.getByDisplayValue('Label source type: Field 2')
+		);
+
+		expect(onClose).toHaveBeenCalledTimes(2);
+	});
+
 	it('closes the panel clicking outside', async () => {
 		renderComponent();
 

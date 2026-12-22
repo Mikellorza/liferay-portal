@@ -259,15 +259,22 @@ describe('SchemaOrgSettings', () => {
 		).not.toBeInTheDocument();
 	});
 
-	it('marks the required properties that are not mapped', async () => {
+	it('marks a required property after closing its mapping without a field', async () => {
 		renderComponent({
 			...STRUCTURED_DATA,
 			structuredDataProperties: [],
 		});
 
+		expect(screen.queryByText('mapping-required')).not.toBeInTheDocument();
+
 		const formGroup = screen
 			.getByLabelText(/^headline/, {selector: 'input'})
 			.closest('.form-group') as HTMLElement;
+
+		const mapButton = within(formGroup).getByTitle('map[verb]');
+
+		await userEvent.click(mapButton);
+		await userEvent.click(mapButton);
 
 		expect(
 			within(formGroup).getByText('mapping-required')
@@ -275,6 +282,21 @@ describe('SchemaOrgSettings', () => {
 		expect(screen.getAllByText('mapping-required').length).toBe(1);
 
 		await mapField(/^headline/, 'title');
+
+		expect(screen.queryByText('mapping-required')).not.toBeInTheDocument();
+	});
+
+	it('does not mark optional properties after closing their mapping', async () => {
+		renderComponent();
+
+		const mapButton = within(
+			screen
+				.getByLabelText(/^alternativeHeadline/, {selector: 'input'})
+				.closest('.form-group') as HTMLElement
+		).getByTitle('map[verb]');
+
+		await userEvent.click(mapButton);
+		await userEvent.click(mapButton);
 
 		expect(screen.queryByText('mapping-required')).not.toBeInTheDocument();
 	});

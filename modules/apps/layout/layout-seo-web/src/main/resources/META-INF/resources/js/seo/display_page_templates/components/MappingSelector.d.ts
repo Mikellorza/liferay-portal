@@ -12,6 +12,7 @@ interface Props {
 	label: ReactNode;
 	name: string;
 	onChange?: (fieldKey?: string) => void;
+	onClose?: () => void;
 	selectedFieldKey?: string;
 	selectedSource: {
 		classNameLabel?: string;
