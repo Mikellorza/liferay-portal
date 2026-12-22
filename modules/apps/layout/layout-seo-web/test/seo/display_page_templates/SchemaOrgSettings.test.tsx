@@ -20,6 +20,7 @@ const confirmSchemaOrgTypeChange = jest.requireMock(
 ).confirmSchemaOrgTypeChange as jest.Mock;
 
 const FIELDS = [
+	{key: 'author', label: 'Author', type: 'text'},
 	{key: 'title', label: 'Title', type: 'text'},
 	{key: 'eventDate', label: 'Event Date', type: 'date'},
 	{key: 'venue', label: 'Venue', type: 'text'},
@@ -224,12 +225,13 @@ describe('SchemaOrgSettings', () => {
 		).toHaveAttribute('aria-expanded', 'true');
 	});
 
-	it('describes where generated properties get their value', () => {
+	it('shows the field that generates each generated property', () => {
 		renderComponent();
 
 		const author = screen.getByLabelText('author');
 
 		expect(author).toHaveAttribute('readonly');
+		expect(author).toHaveValue('Blog: Author');
 		expect(author).toHaveAccessibleDescription(
 			'this-value-is-generated-from-the-author-of-the-entry'
 		);

@@ -57,9 +57,11 @@ export default function PropertyMappingPanel({
 			if (property.system) {
 				return (
 					<SystemProperty
+						fields={fields}
 						id={name}
 						key={propertyPath}
 						name={property.name}
+						selectedSource={selectedSource}
 					/>
 				);
 			}
