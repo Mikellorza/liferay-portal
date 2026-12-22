@@ -16,6 +16,7 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryLocalServ
 import com.liferay.layout.seo.canonical.url.LayoutSEOCanonicalURLProvider;
 import com.liferay.layout.seo.kernel.LayoutSEOLinkManager;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataTypeRegistry;
 import com.liferay.layout.seo.web.internal.constants.LayoutSEOWebKeys;
 import com.liferay.layout.seo.web.internal.display.context.LayoutsSEODisplayContext;
 import com.liferay.layout.seo.web.internal.helper.LayoutSEOMetaRobotsHelper;
@@ -99,6 +100,7 @@ public abstract class BaseLayoutScreenNavigationEntry
 				layoutPageTemplateEntryLocalService,
 				layoutSEOCanonicalURLProvider, layoutSEOLinkManager,
 				layoutSEOMetaRobotsHelper, layoutSEOSiteLocalService,
+				layoutSEOStructuredDataTypeRegistry,
 				portal.getLiferayPortletRequest(
 					(PortletRequest)httpServletRequest.getAttribute(
 						JavaConstants.JAKARTA_PORTLET_REQUEST)),
@@ -143,6 +145,10 @@ public abstract class BaseLayoutScreenNavigationEntry
 
 	@Reference
 	protected LayoutSEOSiteLocalService layoutSEOSiteLocalService;
+
+	@Reference
+	protected LayoutSEOStructuredDataTypeRegistry
+		layoutSEOStructuredDataTypeRegistry;
 
 	@Reference
 	protected Portal portal;

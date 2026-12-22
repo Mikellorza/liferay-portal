@@ -32,6 +32,8 @@ import com.liferay.layout.seo.model.LayoutSEOEntry;
 import com.liferay.layout.seo.model.LayoutSEOSite;
 import com.liferay.layout.seo.service.LayoutSEOEntryLocalServiceUtil;
 import com.liferay.layout.seo.service.LayoutSEOSiteLocalService;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataType;
+import com.liferay.layout.seo.structured.data.LayoutSEOStructuredDataTypeRegistry;
 import com.liferay.layout.seo.web.internal.helper.LayoutSEOMetaRobotsHelper;
 import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringPool;
@@ -93,6 +95,7 @@ public class LayoutsSEODisplayContext {
 		LayoutSEOLinkManager layoutSEOLinkManager,
 		LayoutSEOMetaRobotsHelper layoutSEOMetaRobotsHelper,
 		LayoutSEOSiteLocalService layoutSEOSiteLocalService,
+		LayoutSEOStructuredDataTypeRegistry layoutSEOStructuredDataTypeRegistry,
 		LiferayPortletRequest liferayPortletRequest,
 		LiferayPortletResponse liferayPortletResponse) {
 
@@ -107,6 +110,8 @@ public class LayoutsSEODisplayContext {
 		_layoutSEOLinkManager = layoutSEOLinkManager;
 		_layoutSEOMetaRobotsHelper = layoutSEOMetaRobotsHelper;
 		_layoutSEOSiteLocalService = layoutSEOSiteLocalService;
+		_layoutSEOStructuredDataTypeRegistry =
+			layoutSEOStructuredDataTypeRegistry;
 		_liferayPortletRequest = liferayPortletRequest;
 		_liferayPortletResponse = liferayPortletResponse;
 
@@ -499,6 +504,25 @@ public class LayoutsSEODisplayContext {
 		).build();
 	}
 
+	public Map<String, Object> getSchemaOrgData() throws Exception {
+		return HashMapBuilder.<String, Object>put(
+			"structuredData",
+			JSONUtil.put(
+				"enabled", true
+			).put(
+				"structuredDataProperties", JSONUtil.putAll()
+			).put(
+				"type", ""
+			)
+		).put(
+			"types",
+			JSONUtil.toJSONArray(
+				_layoutSEOStructuredDataTypeRegistry.
+					getLayoutSEOStructuredDataTypes(),
+				LayoutSEOStructuredDataType::getJSONObject)
+		).build();
+	}
+
 	public Group getSelGroup() {
 		return _groupDisplayContextHelper.getSelGroup();
 	}
@@ -794,6 +818,8 @@ public class LayoutsSEODisplayContext {
 	private final LayoutSEOLinkManager _layoutSEOLinkManager;
 	private final LayoutSEOMetaRobotsHelper _layoutSEOMetaRobotsHelper;
 	private final LayoutSEOSiteLocalService _layoutSEOSiteLocalService;
+	private final LayoutSEOStructuredDataTypeRegistry
+		_layoutSEOStructuredDataTypeRegistry;
 	private final LiferayPortletRequest _liferayPortletRequest;
 	private final LiferayPortletResponse _liferayPortletResponse;
 	private Boolean _privateLayout;
