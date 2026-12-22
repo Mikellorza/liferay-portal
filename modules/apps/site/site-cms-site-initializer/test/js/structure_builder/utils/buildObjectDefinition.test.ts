@@ -379,6 +379,44 @@ describe('buildObjectDefinition', () => {
 		});
 	});
 
+	it('leaves out of the Schema.org configuration the fields of a repeatable group', () => {
+		const repeatableGroup: RepeatableGroup = {
+			children: getChildren([TEXT_FIELD]),
+			erc: 'group-erc',
+			isRepeatable: true,
+			label: {en_US: 'Repeatable Group'},
+			name: 'repeatableGroup',
+			parent: getUuid(),
+			relationshipERC: 'group-rel-erc',
+			relationshipName: 'groupRelationship',
+			type: 'group',
+			uuid: getUuid(),
+		};
+
+		const result = buildObjectDefinition({
+			children: new Map<Uuid, StructureChild>([
+				[repeatableGroup.uuid, repeatableGroup],
+				[TITLE_FIELD.uuid, TITLE_FIELD],
+			]),
+			erc: 'structureERC',
+			label: {en_US: 'Structure'},
+			name: 'myStructure',
+			schemaOrgData: {
+				mappings: {
+					'location.name': {fieldUuid: TEXT_FIELD.uuid},
+					'name': {fieldUuid: TITLE_FIELD.uuid},
+				},
+				type: 'Event',
+			},
+			spaces: [],
+		});
+
+		expect(result.structuredData).toEqual({
+			structuredDataProperties: [{fieldKey: 'titleField', name: 'name'}],
+			type: 'Event',
+		});
+	});
+
 	it('builds objectDefinition with spaces and workflows selected', () => {
 		const result = buildObjectDefinition({
 			children: getChildren([TEXT_FIELD]),

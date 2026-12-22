@@ -4,11 +4,6 @@
  */
 
 import {ObjectDefinition} from '../../../../src/main/resources/META-INF/resources/js/common/types/ObjectDefinition';
-import {
-	RepeatableGroup,
-	Structure,
-	StructureChild,
-} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/types/Structure';
 import {Field} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/utils/field';
 import getUuid from '../../../../src/main/resources/META-INF/resources/js/structure_builder/utils/getUuid';
 import {
@@ -17,9 +12,7 @@ import {
 	getSchemaOrgData,
 } from '../../../../src/main/resources/META-INF/resources/js/structure_builder/utils/schemaOrgData';
 
-const STRUCTURE_UUID = getUuid();
-
-function buildField(name: string, parent = STRUCTURE_UUID): Field {
+function buildField(name: string): Field {
 	return {
 		erc: `${name}-erc`,
 		indexableConfig: {indexed: false},
@@ -27,31 +20,12 @@ function buildField(name: string, parent = STRUCTURE_UUID): Field {
 		localized: false,
 		locked: false,
 		name,
-		parent,
+		parent: getUuid(),
 		required: false,
 		settings: {},
 		type: 'text',
 		uuid: getUuid(),
 	};
-}
-
-function buildRepeatableGroup(fields: Field[]): RepeatableGroup {
-	return {
-		children: getChildren(fields),
-		erc: 'group-erc',
-		isRepeatable: true,
-		label: {en_US: 'Group'},
-		name: 'group',
-		parent: STRUCTURE_UUID,
-		relationshipERC: 'group-relationship-erc',
-		relationshipName: 'groupRelationship',
-		type: 'group',
-		uuid: getUuid(),
-	};
-}
-
-function getChildren(children: StructureChild[]): Structure['children'] {
-	return new Map(children.map((child) => [child.uuid, child]));
 }
 
 function getObjectDefinition(
@@ -66,7 +40,7 @@ describe('buildStructuredData', () => {
 
 		expect(
 			buildStructuredData({
-				children: getChildren([title]),
+				fields: [title],
 				properties: [],
 				schemaOrgData: {
 					mappings: {name: {fieldUuid: title.uuid}},
@@ -89,7 +63,7 @@ describe('buildStructuredData', () => {
 
 		expect(
 			buildStructuredData({
-				children: getChildren([{...title, name: 'headline'}]),
+				fields: [{...title, name: 'headline'}],
 				properties: [],
 				schemaOrgData,
 			})
@@ -106,7 +80,7 @@ describe('buildStructuredData', () => {
 
 		expect(
 			buildStructuredData({
-				children: getChildren([city, country, venue]),
+				fields: [city, country, venue],
 				properties: [
 					{
 						name: 'location',
@@ -166,18 +140,16 @@ describe('buildStructuredData', () => {
 	});
 
 	it('Leaves out the properties without a field of the structure', () => {
-		const nested = buildField('nested');
 		const title = buildField('title');
 
 		expect(
 			buildStructuredData({
-				children: getChildren([title, buildRepeatableGroup([nested])]),
+				fields: [title],
 				properties: [],
 				schemaOrgData: {
 					mappings: {
 						'location.name': {fieldUuid: getUuid()},
 						'name': {fieldUuid: title.uuid},
-						'organizer.name': {fieldUuid: nested.uuid},
 					},
 					type: 'Event',
 				},
@@ -196,7 +168,7 @@ describe('getCompatibleMappings', () => {
 
 		expect(
 			getCompatibleMappings({
-				children: getChildren([summary, title]),
+				fields: [summary, title],
 				mappings: {
 					'brand.name': {fieldUuid: title.uuid},
 					'description': {fieldUuid: title.uuid},
@@ -234,7 +206,7 @@ describe('getSchemaOrgData', () => {
 	it('Returns nothing for a definition without a Schema.org type', () => {
 		expect(
 			getSchemaOrgData({
-				children: getChildren([]),
+				fields: [],
 				objectDefinition: getObjectDefinition(undefined),
 			})
 		).toBeUndefined();
@@ -246,7 +218,7 @@ describe('getSchemaOrgData', () => {
 
 		expect(
 			getSchemaOrgData({
-				children: getChildren([country, title]),
+				fields: [country, title],
 				objectDefinition: getObjectDefinition({
 					structuredDataProperties: [
 						{
@@ -282,7 +254,7 @@ describe('getSchemaOrgData', () => {
 	it('Treats a property mapped to a field that no longer exists as unmapped', () => {
 		expect(
 			getSchemaOrgData({
-				children: getChildren([]),
+				fields: [],
 				objectDefinition: getObjectDefinition({
 					structuredDataProperties: [
 						{fieldKey: 'deleted', name: 'name'},
