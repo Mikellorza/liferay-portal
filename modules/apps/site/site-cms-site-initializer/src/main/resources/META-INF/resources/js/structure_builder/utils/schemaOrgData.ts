@@ -4,17 +4,18 @@
  */
 
 import {
-	ObjectDefinition,
-	StructuredDataProperty,
-} from '../../common/types/ObjectDefinition';
-import {SchemaOrgTypeProperty} from '../types/SchemaOrgType';
-import {SchemaOrgData, SchemaOrgMapping, Structure} from '../types/Structure';
-import {Uuid} from '../types/Uuid';
+	SchemaOrgTypeProperty,
+	filterCompatibleSchemaOrgMappings,
+	getSchemaOrgFieldKeyEntries,
+	getStructuredDataProperties,
+	isSchemaOrgPropertyCompatible,
+} from '@liferay/layout-js-components-web';
+
+import {ObjectDefinition} from '../../common/types/ObjectDefinition';
+import {SchemaOrgData, Structure} from '../types/Structure';
 import {Field, getInfoFieldType} from './field';
 
 type Mappings = SchemaOrgData['mappings'];
-
-const PROPERTY_PATH_SEPARATOR = '.';
 
 export function buildStructuredData({
 	fields,
@@ -27,31 +28,19 @@ export function buildStructuredData({
 }): ObjectDefinition['structuredData'] {
 	const fieldNames = new Map(fields.map((field) => [field.uuid, field.name]));
 
-	const structuredDataProperties: StructuredDataProperty[] = [];
-
-	for (const [propertyPath, mapping] of Object.entries(
-		getValidMappings({fields, mappings: schemaOrgData.mappings})
-	)) {
-		const names = propertyPath.split(PROPERTY_PATH_SEPARATOR);
-
-		let siblings = structuredDataProperties;
-
-		for (let index = 0; index < names.length - 1; index++) {
-			siblings = getNestedProperties(
-				siblings,
-				names[index],
-				findProperty(properties, names.slice(0, index + 1))?.type
-			);
-		}
-
-		const name = names[names.length - 1];
-
-		siblings.push({fieldKey: fieldNames.get(mapping.fieldUuid), name});
-	}
-
 	return {
 		enabled: schemaOrgData.enabled,
-		structuredDataProperties,
+		structuredDataProperties: getStructuredDataProperties({
+			fieldKeys: Object.fromEntries(
+				Object.entries(
+					getValidMappings({fields, mappings: schemaOrgData.mappings})
+				).map(([propertyPath, mapping]) => [
+					propertyPath,
+					fieldNames.get(mapping.fieldUuid),
+				])
+			),
+			properties,
+		}),
 		type: schemaOrgData.type,
 	};
 }
@@ -65,22 +54,15 @@ export function getCompatibleMappings({
 	mappings: Mappings;
 	properties: SchemaOrgTypeProperty[];
 }): Mappings {
-	return Object.fromEntries(
-		Object.entries(mappings).filter(([propertyPath, mapping]) => {
-			const property = findProperty(
-				properties,
-				propertyPath.split(PROPERTY_PATH_SEPARATOR)
-			);
-
-			if (!property || property.properties || property.system) {
-				return false;
-			}
-
+	return filterCompatibleSchemaOrgMappings({
+		isCompatible: (mapping, property) => {
 			const field = fields.find(({uuid}) => uuid === mapping.fieldUuid);
 
 			return Boolean(field && isFieldCompatible(field, property));
-		})
-	);
+		},
+		mappings,
+		properties,
+	});
 }
 
 export function getSchemaOrgData({
@@ -98,21 +80,23 @@ export function getSchemaOrgData({
 
 	const fieldUuids = new Map(fields.map((field) => [field.name, field.uuid]));
 
+	const mappings: Mappings = {};
+
+	for (const [propertyPath, fieldKey] of getSchemaOrgFieldKeyEntries({
+		structuredDataProperties: structuredData.structuredDataProperties,
+	})) {
+		const fieldUuid = fieldUuids.get(fieldKey);
+
+		if (fieldUuid) {
+			mappings[propertyPath] = {fieldUuid};
+		}
+	}
+
 	return {
 		enabled: structuredData.enabled ?? false,
-		mappings: Object.fromEntries(
-			getMappingEntries({
-				fieldUuids,
-				structuredDataProperties:
-					structuredData.structuredDataProperties,
-			})
-		),
+		mappings,
 		type: structuredData.type,
 	};
-}
-
-export function getSchemaOrgPropertyPath(names: string[]) {
-	return names.join(PROPERTY_PATH_SEPARATOR);
 }
 
 export function getValidMappings({
@@ -135,79 +119,5 @@ export function isFieldCompatible(
 	field: Field,
 	property: SchemaOrgTypeProperty
 ) {
-	return Boolean(property.fieldTypes?.includes(getInfoFieldType(field)));
-}
-
-function findProperty(
-	properties: SchemaOrgTypeProperty[],
-	[name, ...nestedNames]: string[]
-): SchemaOrgTypeProperty | undefined {
-	const property = properties.find((property) => property.name === name);
-
-	if (!property || !nestedNames.length) {
-		return property;
-	}
-
-	return findProperty(property.properties ?? [], nestedNames);
-}
-
-function getMappingEntries({
-	fieldUuids,
-	parentNames = [],
-	structuredDataProperties = [],
-}: {
-	fieldUuids: Map<Field['name'], Uuid>;
-	parentNames?: string[];
-	structuredDataProperties?: StructuredDataProperty[];
-}): Array<[string, SchemaOrgMapping]> {
-	const entries: Array<[string, SchemaOrgMapping]> = [];
-
-	for (const property of structuredDataProperties) {
-		const names = [...parentNames, property.name];
-
-		if (property.structuredDataProperties) {
-			entries.push(
-				...getMappingEntries({
-					fieldUuids,
-					parentNames: names,
-					structuredDataProperties: property.structuredDataProperties,
-				})
-			);
-
-			continue;
-		}
-
-		const fieldUuid =
-			property.fieldKey && fieldUuids.get(property.fieldKey);
-
-		if (fieldUuid) {
-			entries.push([getSchemaOrgPropertyPath(names), {fieldUuid}]);
-		}
-	}
-
-	return entries;
-}
-
-function getNestedProperties(
-	structuredDataProperties: StructuredDataProperty[],
-	name: string,
-	type?: string
-) {
-	const property = structuredDataProperties.find(
-		(property) => property.name === name
-	);
-
-	if (property?.structuredDataProperties) {
-		return property.structuredDataProperties;
-	}
-
-	const nestedProperties: StructuredDataProperty[] = [];
-
-	structuredDataProperties.push({
-		name,
-		structuredDataProperties: nestedProperties,
-		type,
-	});
-
-	return nestedProperties;
+	return isSchemaOrgPropertyCompatible(property, getInfoFieldType(field));
 }

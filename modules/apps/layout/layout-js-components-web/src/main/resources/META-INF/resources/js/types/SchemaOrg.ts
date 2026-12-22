@@ -16,3 +16,16 @@ export type SchemaOrgType = {
 	name: string;
 	properties: SchemaOrgTypeProperty[];
 };
+
+export type SchemaOrgPropertyRow = {
+	names: string[];
+	property: SchemaOrgTypeProperty;
+	required: boolean;
+};
+
+export type StructuredDataProperty = {
+	fieldKey?: string;
+	name: string;
+	structuredDataProperties?: StructuredDataProperty[];
+	type?: string;
+};

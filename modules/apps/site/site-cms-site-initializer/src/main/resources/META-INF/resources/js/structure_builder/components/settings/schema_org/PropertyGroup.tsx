@@ -4,9 +4,9 @@
  */
 
 import ClayList from '@clayui/list';
+import {SchemaOrgTypeProperty} from '@liferay/layout-js-components-web';
 import React from 'react';
 
-import {SchemaOrgTypeProperty} from '../../../types/SchemaOrgType';
 import getIndentationStyle from '../../../utils/getIndentationStyle';
 import PropertyLabel from './PropertyLabel';
 

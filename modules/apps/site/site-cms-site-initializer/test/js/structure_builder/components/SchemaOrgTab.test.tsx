@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {SchemaOrgType} from '@liferay/layout-js-components-web';
+
 // eslint-disable-next-line @liferay/portal/no-cross-module-deep-import
 import {checkAccessibility} from '@liferay/layout-js-components-web/test/__lib__/index';
 import {render, screen, within} from '@testing-library/react';
@@ -16,7 +18,6 @@ import {
 	Config,
 	initializeConfig,
 } from '../../../../src/main/resources/META-INF/resources/js/structure_builder/config';
-import {SchemaOrgType} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/types/SchemaOrgType';
 import {Structure} from '../../../../src/main/resources/META-INF/resources/js/structure_builder/types/Structure';
 import {
 	Field,
@@ -27,11 +28,12 @@ import {MockStateProvider} from '../mocks/MockStateProvider';
 
 jest.mock('@liferay/layout-js-components-web', () => ({
 	...jest.requireActual('@liferay/layout-js-components-web'),
-	openConfirmModal: jest.fn(),
+	confirmSchemaOrgTypeChange: jest.fn(),
 }));
 
-const openConfirmModal = jest.requireMock('@liferay/layout-js-components-web')
-	.openConfirmModal as jest.Mock;
+const confirmSchemaOrgTypeChange = jest.requireMock(
+	'@liferay/layout-js-components-web'
+).confirmSchemaOrgTypeChange as jest.Mock;
 
 function buildField(label: string, type: FieldType = 'text'): Field {
 	return {
@@ -150,7 +152,7 @@ async function selectType(name: string) {
 
 describe('SchemaOrgTab', () => {
 	beforeEach(() => {
-		openConfirmModal.mockReset();
+		confirmSchemaOrgTypeChange.mockReset();
 	});
 
 	it('disables Schema.org by default when the structure has no configuration', () => {
@@ -240,7 +242,7 @@ describe('SchemaOrgTab', () => {
 
 		await selectType('Event');
 
-		expect(openConfirmModal).not.toHaveBeenCalled();
+		expect(confirmSchemaOrgTypeChange).not.toHaveBeenCalled();
 		expect(dispatch).toHaveBeenCalledWith({
 			schemaOrgData: {enabled: true, mappings: {}, type: 'Event'},
 			type: 'set-schema-org-data',
@@ -520,7 +522,7 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('keeps the compatible mappings when the type change is confirmed', async () => {
-		openConfirmModal.mockResolvedValue(true);
+		confirmSchemaOrgTypeChange.mockResolvedValue(true);
 
 		const {dispatch} = renderComponent({
 			enabled: true,
@@ -533,11 +535,7 @@ describe('SchemaOrgTab', () => {
 
 		await selectType('Article');
 
-		expect(openConfirmModal).toHaveBeenCalledWith(
-			expect.objectContaining({
-				text: 'the-mappings-of-the-properties-that-also-exist-in-the-new-type-are-kept-and-the-rest-are-discarded',
-			})
-		);
+		expect(confirmSchemaOrgTypeChange).toHaveBeenCalled();
 		expect(dispatch).toHaveBeenCalledWith({
 			schemaOrgData: {
 				enabled: true,
@@ -549,7 +547,7 @@ describe('SchemaOrgTab', () => {
 	});
 
 	it('keeps the type and its mappings when the type change is canceled', async () => {
-		openConfirmModal.mockResolvedValue(false);
+		confirmSchemaOrgTypeChange.mockResolvedValue(false);
 
 		const {dispatch} = renderComponent({
 			enabled: true,
@@ -574,7 +572,7 @@ describe('SchemaOrgTab', () => {
 
 		await selectType('Event');
 
-		expect(openConfirmModal).not.toHaveBeenCalled();
+		expect(confirmSchemaOrgTypeChange).not.toHaveBeenCalled();
 		expect(dispatch).not.toHaveBeenCalled();
 	});
 
@@ -587,7 +585,7 @@ describe('SchemaOrgTab', () => {
 
 		await selectType('Article');
 
-		expect(openConfirmModal).not.toHaveBeenCalled();
+		expect(confirmSchemaOrgTypeChange).not.toHaveBeenCalled();
 		expect(dispatch).toHaveBeenCalledWith({
 			schemaOrgData: {enabled: true, mappings: {}, type: 'Article'},
 			type: 'set-schema-org-data',

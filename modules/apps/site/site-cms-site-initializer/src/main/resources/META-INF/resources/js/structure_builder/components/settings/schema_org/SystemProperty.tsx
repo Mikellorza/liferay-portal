@@ -4,29 +4,14 @@
  */
 
 import ClayList from '@clayui/list';
+import {
+	SchemaOrgTypeProperty,
+	getSchemaOrgSystemPropertyDescription,
+} from '@liferay/layout-js-components-web';
 import React from 'react';
 
-import {SchemaOrgTypeProperty} from '../../../types/SchemaOrgType';
 import getIndentationStyle from '../../../utils/getIndentationStyle';
 import PropertyLabel from './PropertyLabel';
-
-const SYSTEM_PROPERTY_DESCRIPTIONS: Record<string, string> = {
-	author: Liferay.Language.get(
-		'this-value-is-generated-from-the-author-of-the-entry'
-	),
-	dateModified: Liferay.Language.get(
-		'this-value-is-generated-from-the-last-modified-date'
-	),
-	datePublished: Liferay.Language.get(
-		'this-value-is-generated-from-the-publish-date'
-	),
-	inLanguage: Liferay.Language.get(
-		'this-value-is-generated-from-the-language-of-the-entry'
-	),
-	url: Liferay.Language.get(
-		'this-value-is-generated-from-the-default-display-page'
-	),
-};
 
 export default function SystemProperty({
 	depth,
@@ -47,10 +32,7 @@ export default function SystemProperty({
 
 			<ClayList.ItemField className="w-50">
 				<ClayList.ItemText subtext>
-					{SYSTEM_PROPERTY_DESCRIPTIONS[property.name] ??
-						Liferay.Language.get(
-							'this-value-is-generated-automatically'
-						)}
+					{getSchemaOrgSystemPropertyDescription(property.name)}
 				</ClayList.ItemText>
 			</ClayList.ItemField>
 		</ClayList.Item>

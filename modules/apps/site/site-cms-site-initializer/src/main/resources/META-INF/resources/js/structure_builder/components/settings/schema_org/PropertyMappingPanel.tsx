@@ -3,26 +3,24 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
-import ClayAlert from '@clayui/alert';
 import ClayList from '@clayui/list';
 import ClayPanel from '@clayui/panel';
+import {
+	SchemaOrgPropertyRow,
+	SchemaOrgRequiredPropertiesAlert,
+	SchemaOrgTypeProperty,
+	getSchemaOrgPropertyPath,
+	getSchemaOrgPropertyRows,
+	hasUnmappedRequiredSchemaOrgProperty,
+} from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
-import {sub} from 'frontend-js-web';
 import React from 'react';
 
-import {SchemaOrgTypeProperty} from '../../../types/SchemaOrgType';
 import {SchemaOrgData} from '../../../types/Structure';
 import {Field} from '../../../utils/field';
-import {getSchemaOrgPropertyPath} from '../../../utils/schemaOrgData';
 import MappableProperty from './MappableProperty';
 import PropertyGroup from './PropertyGroup';
 import SystemProperty from './SystemProperty';
-
-type PropertyRow = {
-	names: string[];
-	property: SchemaOrgTypeProperty;
-	required: boolean;
-};
 
 export default function PropertyMappingPanel({
 	fields,
@@ -35,15 +33,7 @@ export default function PropertyMappingPanel({
 	properties: SchemaOrgTypeProperty[];
 	structureLabel: string;
 }) {
-	const rows = getPropertyRows(properties);
-
-	const hasUnmappedRequiredProperty = rows.some(
-		({names, property, required}) =>
-			required &&
-			!property.properties &&
-			!property.system &&
-			!mappings[getSchemaOrgPropertyPath(names)]
-	);
+	const rows = getSchemaOrgPropertyRows(properties);
 
 	return (
 		<ClayPanel
@@ -58,23 +48,8 @@ export default function PropertyMappingPanel({
 			showCollapseIcon={true}
 		>
 			<ClayPanel.Body className="pt-3">
-				{hasUnmappedRequiredProperty ? (
-					<ClayAlert
-						displayType="warning"
-						role={null}
-						title={Liferay.Language.get(
-							'map-all-required-properties'
-						)}
-					>
-						{`${sub(
-							Liferay.Language.get(
-								'without-them-entries-of-x-will-not-appear-as-rich-results'
-							),
-							structureLabel
-						)} ${Liferay.Language.get(
-							'the-json-ld-is-still-generated-with-the-properties-that-are-mapped'
-						)}`}
-					</ClayAlert>
+				{hasUnmappedRequiredSchemaOrgProperty({mappings, rows}) ? (
+					<SchemaOrgRequiredPropertiesAlert label={structureLabel} />
 				) : null}
 
 				<PropertyList fields={fields} mappings={mappings} rows={rows} />
@@ -90,7 +65,7 @@ function PropertyList({
 }: {
 	fields: Field[];
 	mappings: SchemaOrgData['mappings'];
-	rows: PropertyRow[];
+	rows: SchemaOrgPropertyRow[];
 }) {
 	const listId = useId();
 
@@ -145,47 +120,4 @@ function PropertyList({
 			})}
 		</ClayList>
 	);
-}
-
-function getPropertyRows(
-	properties: SchemaOrgTypeProperty[],
-	parentNames: string[] = [],
-	parentRequired = true
-): PropertyRow[] {
-	const sortedProperties = sortProperties(
-		properties,
-		Boolean(parentNames.length)
-	);
-
-	return sortedProperties.flatMap((property) => {
-		const names = [...parentNames, property.name];
-
-		const required = parentRequired && Boolean(property.required);
-
-		return [
-			{names, property, required},
-			...getPropertyRows(property.properties ?? [], names, required),
-		];
-	});
-}
-
-function sortProperties(
-	properties: SchemaOrgTypeProperty[],
-	isNested: boolean
-): SchemaOrgTypeProperty[] {
-	const sortedProperties = [
-		...properties.filter(({required}) => required),
-		...properties.filter(({required}) => !required),
-	];
-
-	if (!isNested) {
-		return sortedProperties;
-	}
-
-	// Place objects last so their siblings do not look like part of them
-
-	return [
-		...sortedProperties.filter(({properties}) => !properties),
-		...sortedProperties.filter(({properties}) => properties),
-	];
 }

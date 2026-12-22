@@ -10,7 +10,10 @@ import React from 'react';
 
 import SchemaOrgSettings from '../../../src/main/resources/META-INF/resources/js/seo/display_page_templates/SchemaOrgSettings';
 
-const TYPES = [{name: 'Article'}, {name: 'Event'}];
+const TYPES = [
+	{name: 'Article', properties: []},
+	{name: 'Event', properties: []},
+];
 
 const STRUCTURED_DATA = {
 	enabled: true,

@@ -5,29 +5,12 @@
 
 import {Option, Picker} from '@clayui/core';
 import ClayForm, {ClayToggle} from '@clayui/form';
+import {
+	SchemaOrgType,
+	StructuredDataProperty,
+} from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
 import React, {useState} from 'react';
-
-type StructuredDataProperty = {
-	fieldKey?: string;
-	name: string;
-	structuredDataProperties?: StructuredDataProperty[];
-};
-
-type StructuredData = {
-	enabled: boolean;
-	structuredDataProperties: StructuredDataProperty[];
-	type: string;
-};
-
-type SchemaOrgType = {
-	name: string;
-};
-
-interface Props {
-	structuredData: StructuredData;
-	types: SchemaOrgType[];
-}
 
 const PICKER_MESSAGES = {
 	itemDescribedby: Liferay.Language.get(
@@ -38,9 +21,19 @@ const PICKER_MESSAGES = {
 	scrollToTopAriaLabel: Liferay.Language.get('scroll-to-top'),
 };
 
+type StructuredData = {
+	enabled: boolean;
+	structuredDataProperties: StructuredDataProperty[];
+	type: string;
+};
+
+interface Props {
+	structuredData: StructuredData;
+	types: SchemaOrgType[];
+}
+
 export default function SchemaOrgSettings({structuredData, types}: Props) {
 	const enabledHelpTextId = useId();
-
 	const typeSelectId = useId();
 
 	const [enabled, setEnabled] = useState(structuredData.enabled);

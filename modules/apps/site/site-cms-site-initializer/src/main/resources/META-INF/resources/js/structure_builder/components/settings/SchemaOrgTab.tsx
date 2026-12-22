@@ -4,7 +4,7 @@
  */
 
 import ClayForm, {ClayToggle} from '@clayui/form';
-import {openConfirmModal} from '@liferay/layout-js-components-web';
+import {confirmSchemaOrgTypeChange} from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
 import React from 'react';
 
@@ -51,20 +51,11 @@ export default function SchemaOrgTab() {
 			return;
 		}
 
-		if (Object.keys(mappings).length) {
-			const confirmed = await openConfirmModal({
-				buttonLabel: Liferay.Language.get('change'),
-				center: true,
-				status: 'warning',
-				text: Liferay.Language.get(
-					'the-mappings-of-the-properties-that-also-exist-in-the-new-type-are-kept-and-the-rest-are-discarded'
-				),
-				title: Liferay.Language.get('change-type'),
-			});
-
-			if (!confirmed) {
-				return;
-			}
+		if (
+			Object.keys(mappings).length &&
+			!(await confirmSchemaOrgTypeChange())
+		) {
+			return;
 		}
 
 		dispatch({
