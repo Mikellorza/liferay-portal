@@ -21,6 +21,19 @@ jest.mock(
 		config: {
 			acceptedGroupExternalReferenceCodes:
 				'acceptedGroupExternalReferenceCodesConfig',
+			layoutSEOStructuredDataTypes: [
+				{
+					name: 'Event',
+					properties: [
+						{
+							name: 'location',
+							properties: [{fieldTypes: ['text'], name: 'name'}],
+							type: 'Place',
+						},
+						{fieldTypes: ['text'], name: 'name'},
+					],
+				},
+			],
 		},
 	})
 );
@@ -333,6 +346,92 @@ describe('buildObjectDefinition', () => {
 				system: false,
 			},
 		]);
+	});
+
+	it('builds objectDefinition with the Schema.org configuration', () => {
+		const result = buildObjectDefinition({
+			children: getChildren([TEXT_FIELD]),
+			erc: 'structureERC',
+			label: {en_US: 'Structure'},
+			name: 'myStructure',
+			schemaOrgData: {
+				enabled: true,
+				mappings: {
+					'location.name': {fieldUuid: TEXT_FIELD.uuid},
+					'name': {fieldUuid: TEXT_FIELD.uuid},
+				},
+				type: 'Event',
+			},
+			spaces: [],
+		});
+
+		expect(result.structuredData).toEqual({
+			enabled: true,
+			structuredDataProperties: [
+				{
+					name: 'location',
+					structuredDataProperties: [
+						{fieldKey: 'textField', name: 'name'},
+					],
+					type: 'Place',
+				},
+				{fieldKey: 'textField', name: 'name'},
+			],
+			type: 'Event',
+		});
+	});
+
+	it('leaves out of the Schema.org configuration the fields of a repeatable group', () => {
+		const repeatableGroup: RepeatableGroup = {
+			children: getChildren([TEXT_FIELD]),
+			erc: 'group-erc',
+			isRepeatable: true,
+			label: {en_US: 'Repeatable Group'},
+			name: 'repeatableGroup',
+			parent: getUuid(),
+			relationshipERC: 'group-rel-erc',
+			relationshipName: 'groupRelationship',
+			type: 'group',
+			uuid: getUuid(),
+		};
+
+		const result = buildObjectDefinition({
+			children: new Map<Uuid, StructureChild>([
+				[repeatableGroup.uuid, repeatableGroup],
+				[TITLE_FIELD.uuid, TITLE_FIELD],
+			]),
+			erc: 'structureERC',
+			label: {en_US: 'Structure'},
+			name: 'myStructure',
+			schemaOrgData: {
+				enabled: true,
+				mappings: {
+					'location.name': {fieldUuid: TEXT_FIELD.uuid},
+					'name': {fieldUuid: TITLE_FIELD.uuid},
+				},
+				type: 'Event',
+			},
+			spaces: [],
+		});
+
+		expect(result.structuredData).toEqual({
+			enabled: true,
+			structuredDataProperties: [{fieldKey: 'titleField', name: 'name'}],
+			type: 'Event',
+		});
+	});
+
+	it('builds objectDefinition without the Schema.org configuration while no type is chosen', () => {
+		const result = buildObjectDefinition({
+			children: getChildren([TEXT_FIELD]),
+			erc: 'structureERC',
+			label: {en_US: 'Structure'},
+			name: 'myStructure',
+			schemaOrgData: {enabled: false, mappings: {}, type: ''},
+			spaces: [],
+		});
+
+		expect(result.structuredData).toBeUndefined();
 	});
 
 	it('builds objectDefinition with spaces and workflows selected', () => {

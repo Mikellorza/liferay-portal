@@ -41,6 +41,8 @@ export type {
 export {default as PopoverTooltip} from './components/popover_tooltip/PopoverTooltip';
 export {default as Resizer} from './components/resizer/Resizer';
 export {RowBuilder} from './components/row_builder/RowBuilder';
+export {default as SchemaOrgRequiredPropertiesAlert} from './components/schema_org/SchemaOrgRequiredPropertiesAlert';
+export {default as confirmSchemaOrgTypeChange} from './components/schema_org/confirmSchemaOrgTypeChange';
 export {default as ScreenReaderAnnouncer} from './components/screen_reader_announcer/ScreenReaderAnnouncer';
 export {default as SearchForm} from './components/search_form/SearchForm';
 export {default as SearchResultsMessage} from './components/search_results_message/SearchResultsMessage';
@@ -62,6 +64,12 @@ export {default as useDragAndDrop} from './hooks/drag_and_drop/useDragAndDrop';
 export {default as useControlledState} from './hooks/useControlledState';
 export {default as useMediaQuery} from './hooks/useMediaQuery';
 export type {default as ConfigurationCustomComponentProps} from './types/ConfigurationCustomComponentProps';
+export type {
+	SchemaOrgPropertyRow,
+	SchemaOrgType,
+	SchemaOrgTypeProperty,
+	StructuredDataProperty,
+} from './types/SchemaOrg';
 export {default as SegmentExperience} from './types/SegmentExperience';
 export {default as convertRGBtoHex} from './utils/convertRGBtoHex';
 export {default as hideProductMenuIfPresent} from './utils/hideProductMenuIfPresent';
@@ -70,3 +78,13 @@ export {default as isNullOrUndefined} from './utils/isNullOrUndefined';
 export {default as isValidStyleValue} from './utils/isValidStyleValue';
 export {default as onProductMenuVisibleChange} from './utils/onProductMenuVisibleChange';
 export {default as preventIframeNavigation} from './utils/preventIframeNavigation';
+export {
+	filterCompatibleSchemaOrgMappings,
+	getSchemaOrgFieldKeyEntries,
+	getSchemaOrgPropertyPath,
+	getSchemaOrgPropertyRows,
+	getSchemaOrgSystemPropertyDescription,
+	getStructuredDataProperties,
+	hasUnmappedRequiredSchemaOrgProperty,
+	isSchemaOrgPropertyCompatible,
+} from './utils/schemaOrg';

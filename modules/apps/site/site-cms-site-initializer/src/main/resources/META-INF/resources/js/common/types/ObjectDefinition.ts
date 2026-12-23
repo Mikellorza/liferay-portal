@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import {StructuredDataProperty} from '@liferay/layout-js-components-web';
+
 export type ObjectField = {
 	DBType: string;
 	businessType:
@@ -118,6 +120,11 @@ export type ObjectDefinition = {
 	scope: 'company' | 'depot' | 'site';
 	status?: {
 		code: number;
+	};
+	structuredData?: {
+		enabled?: boolean;
+		structuredDataProperties?: StructuredDataProperty[];
+		type: string;
 	};
 	system?: boolean;
 	titleObjectFieldName?: string;

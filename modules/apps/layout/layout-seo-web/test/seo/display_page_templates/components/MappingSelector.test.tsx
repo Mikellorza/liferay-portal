@@ -151,6 +151,81 @@ describe('MappingSelector', () => {
 		expect(input).toHaveValue('-- unmapped --');
 	});
 
+	it('notifies the selected field', async () => {
+		const onChange = jest.fn();
+
+		render(
+			<MappingSelector
+				{...baseProps}
+				onChange={onChange}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		await userEvent.click(screen.getByTitle('map[verb]'));
+
+		await userEvent.selectOptions(
+			screen.getByLabelText('field'),
+			'field-1'
+		);
+
+		await userEvent.click(screen.getByText('map-content'));
+
+		expect(onChange).toHaveBeenCalledWith('field-1');
+	});
+
+	it('notifies that the field is unmapped', async () => {
+		const onChange = jest.fn();
+
+		render(
+			<MappingSelector
+				{...baseProps}
+				onChange={onChange}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		await userEvent.click(screen.getByTitle('map[verb]'));
+
+		await userEvent.selectOptions(
+			screen.getByLabelText('field'),
+			'unmapped'
+		);
+
+		await userEvent.click(screen.getByText('map-content'));
+
+		expect(onChange).toHaveBeenCalledWith(undefined);
+	});
+
+	it('notifies that the panel is closed', async () => {
+		const onClose = jest.fn();
+
+		render(
+			<MappingSelector
+				{...baseProps}
+				onClose={onClose}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		const mappingButton = screen.getByTitle('map[verb]');
+
+		await userEvent.click(mappingButton);
+
+		expect(onClose).not.toHaveBeenCalled();
+
+		await userEvent.click(mappingButton);
+
+		expect(onClose).toHaveBeenCalledTimes(1);
+
+		await userEvent.click(mappingButton);
+		await userEvent.click(
+			screen.getByDisplayValue('Label source type: Field 2')
+		);
+
+		expect(onClose).toHaveBeenCalledTimes(2);
+	});
+
 	it('closes the panel clicking outside', async () => {
 		renderComponent();
 
@@ -167,5 +242,17 @@ describe('MappingSelector', () => {
 		expect(
 			document.querySelector('.dpt-mapping-panel')
 		).not.toBeInTheDocument();
+	});
+
+	it('posts no field when the selection is handled by onChange', () => {
+		render(
+			<MappingSelector
+				{...baseProps}
+				onChange={jest.fn()}
+				selectedFieldKey="field-2"
+			/>
+		);
+
+		expect(screen.queryByDisplayValue('field-2')).not.toBeInTheDocument();
 	});
 });

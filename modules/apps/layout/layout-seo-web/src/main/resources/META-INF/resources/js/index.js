@@ -5,6 +5,7 @@
 
 export {default as PreviewSeo} from './seo/PreviewSeo';
 export {default as OpenGraphMapping} from './seo/display_page_templates/OpenGraphMapping';
+export {default as SchemaOrgSettings} from './seo/display_page_templates/SchemaOrgSettings';
 export {default as SeoMapping} from './seo/display_page_templates/SeoMapping';
 export {default as openGraph} from './seo/openGraph';
 export {default as openGraphSettings} from './seo/openGraphSettings';

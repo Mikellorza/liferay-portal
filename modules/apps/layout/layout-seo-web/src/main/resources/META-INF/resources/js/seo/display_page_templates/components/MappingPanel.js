@@ -26,6 +26,7 @@ function MappingPanel({
 	field: initialField,
 	fieldTypes = [],
 	source,
+	onClose = noop,
 	onSelect = noop,
 	clearSelectionOnClose = false,
 }) {
@@ -38,6 +39,8 @@ function MappingPanel({
 	const handleOnClose = () => {
 		if (isPanelOpen) {
 			setIsPanelOpen(false);
+
+			onClose();
 
 			if (clearSelectionOnClose) {
 				setFieldValue(fields[0].key);
@@ -72,6 +75,10 @@ function MappingPanel({
 				displayType="secondary"
 				monospaced
 				onClick={() => {
+					if (isPanelOpen) {
+						onClose();
+					}
+
 					setIsPanelOpen((state) => !state);
 				}}
 				symbol="bolt"
@@ -143,6 +150,7 @@ MappingPanel.propTypes = {
 	).isRequired,
 	isActive: PropTypes.bool,
 	name: PropTypes.string.isRequired,
+	onClose: PropTypes.func,
 	onSelect: PropTypes.func,
 	source: PropTypes.shape({
 		initialValue: PropTypes.string,
