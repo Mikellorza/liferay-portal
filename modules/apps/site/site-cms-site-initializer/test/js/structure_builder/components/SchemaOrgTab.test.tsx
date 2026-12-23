@@ -117,7 +117,7 @@ function renderComponent(schemaOrgData?: Structure['schemaOrgData']) {
 	const dispatch = jest.fn();
 
 	initializeConfig({
-		schemaOrgTypes: SCHEMA_ORG_TYPES,
+		layoutSEOStructuredDataTypes: SCHEMA_ORG_TYPES,
 	} as Partial<Config> as Config);
 
 	const result = render(

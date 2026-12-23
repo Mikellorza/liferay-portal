@@ -52,7 +52,7 @@ describe('StructureSettings', () => {
 		unmount();
 
 		initializeConfig({
-			schemaOrgTypes: [{name: 'Event', properties: []}],
+			layoutSEOStructuredDataTypes: [{name: 'Event', properties: []}],
 		} as Partial<Config> as Config);
 
 		renderComponent();

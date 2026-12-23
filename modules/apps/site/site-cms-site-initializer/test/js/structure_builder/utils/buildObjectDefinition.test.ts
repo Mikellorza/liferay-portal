@@ -21,7 +21,7 @@ jest.mock(
 		config: {
 			acceptedGroupExternalReferenceCodes:
 				'acceptedGroupExternalReferenceCodesConfig',
-			schemaOrgTypes: [
+			layoutSEOStructuredDataTypes: [
 				{
 					name: 'Event',
 					properties: [
