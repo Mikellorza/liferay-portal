@@ -137,6 +137,33 @@ export const FIELD_TYPE_TO_DB_TYPE: Record<FieldType, string> = {
 	'upload': 'Long',
 } as const;
 
+const FIELD_TYPE_TO_INFO_FIELD_TYPE: Record<FieldType, string> = {
+	'boolean': 'boolean',
+	'date': 'date',
+	'datetime': 'date-time',
+	'decimal': 'number',
+	'email': 'email',
+	'integer': 'number',
+	'location': 'location',
+	'long-text': 'long-text',
+	'phone-number': 'phone-number',
+	'rich-text': 'html',
+	'select-from-list': 'select',
+	'text': 'text',
+	'upload': 'file',
+} as const;
+
+export function getInfoFieldType(field: Field) {
+	if (
+		field.type === 'select-from-list' &&
+		(field as SelectFromListField).multiselection
+	) {
+		return 'multiselect';
+	}
+
+	return FIELD_TYPE_TO_INFO_FIELD_TYPE[field.type];
+}
+
 // Types
 
 type BaseField = {

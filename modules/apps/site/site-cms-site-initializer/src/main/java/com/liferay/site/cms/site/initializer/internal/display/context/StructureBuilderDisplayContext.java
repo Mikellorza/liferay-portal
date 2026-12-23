@@ -153,6 +153,9 @@ public class StructureBuilderDisplayContext {
 								objectDefinition.getId()));
 				}
 			).put(
+				"layoutSEOStructuredDataTypes",
+				() -> _getLayoutSEOStructuredDataTypesJSONArray()
+			).put(
 				"objectFolderExternalReferenceCode",
 				_getObjectFolderExternalReferenceCode()
 			).put(
@@ -201,9 +204,6 @@ public class StructureBuilderDisplayContext {
 				"file", "group", "location[place]", "long-text", "numeric",
 				"repeatable-group", "rich-text", "select-from-list",
 				"select-related-content", "text", "title", "upload")
-		).put(
-			"layoutSEOStructuredDataTypes",
-			_getLayoutSEOStructuredDataTypesJSONArray()
 		).put(
 			"state",
 			JSONUtil.put(
