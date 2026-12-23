@@ -508,15 +508,6 @@ public class LayoutsSEODisplayContext {
 		return HashMapBuilder.<String, Object>putAll(
 			_getBaseSEOMappingData()
 		).put(
-			"structuredData",
-			JSONUtil.put(
-				"enabled", true
-			).put(
-				"structuredDataProperties", JSONUtil.putAll()
-			).put(
-				"type", ""
-			)
-		).put(
 			"types",
 			JSONUtil.toJSONArray(
 				_layoutSEOStructuredDataTypeRegistry.

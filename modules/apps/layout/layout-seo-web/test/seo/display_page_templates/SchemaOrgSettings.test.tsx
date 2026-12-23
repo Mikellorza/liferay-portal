@@ -60,20 +60,30 @@ const STRUCTURED_DATA = {
 	type: 'Article',
 };
 
+type StructuredData = React.ComponentProps<
+	typeof SchemaOrgSettings
+>['inheritedStructuredData'];
+
 function renderComponent(
-	structuredData: React.ComponentProps<
-		typeof SchemaOrgSettings
-	>['structuredData'] = STRUCTURED_DATA
+	inheritedStructuredData: StructuredData | null = STRUCTURED_DATA,
+	structuredData?: StructuredData
 ) {
 	return render(
 		<SchemaOrgSettings
 			fields={FIELDS}
+			inheritedStructuredData={inheritedStructuredData ?? undefined}
 			portletNamespace="_portlet_"
 			selectedSource={{classNameLabel: 'Blog'}}
 			structuredData={structuredData}
 			types={TYPES}
 		/>
 	);
+}
+
+function getStructuredDataInput(container: HTMLElement) {
+	return container.querySelector(
+		'input[name="_portlet_structuredData"]'
+	) as HTMLInputElement | null;
 }
 
 async function mapField(propertyLabel: RegExp, fieldKey: string) {
@@ -325,11 +335,7 @@ describe('SchemaOrgSettings', () => {
 
 		await mapField(/^startDate/, 'eventDate');
 
-		const structuredDataInput = container.querySelector(
-			'input[name="_portlet_structuredData"]'
-		) as HTMLInputElement;
-
-		expect(JSON.parse(structuredDataInput.value)).toEqual({
+		expect(JSON.parse(getStructuredDataInput(container)!.value)).toEqual({
 			enabled: true,
 			structuredDataProperties: [
 				{fieldKey: 'title', name: 'name'},
@@ -346,21 +352,72 @@ describe('SchemaOrgSettings', () => {
 		});
 	});
 
-	it('sends no type until one is chosen', () => {
+	it('sends nothing until a type is chosen', async () => {
 		const {container} = renderComponent({
 			...STRUCTURED_DATA,
 			type: '',
 		});
 
-		const structuredDataInput = container.querySelector(
-			'input[name="_portlet_structuredData"]'
-		) as HTMLInputElement;
+		await userEvent.click(screen.getByRole('switch'));
 
-		expect(JSON.parse(structuredDataInput.value)).toEqual({
-			enabled: true,
-			structuredDataProperties: [],
-			type: '',
+		expect(getStructuredDataInput(container)).not.toBeInTheDocument();
+	});
+
+	it('is disabled when neither the display page template nor its content structure have settings', () => {
+		renderComponent(null);
+
+		expect(screen.getByRole('switch')).not.toBeChecked();
+	});
+
+	it('starts from the settings of the display page template when it has its own', () => {
+		renderComponent(STRUCTURED_DATA, {
+			...STRUCTURED_DATA,
+			enabled: false,
 		});
+
+		expect(screen.getByRole('switch')).not.toBeChecked();
+	});
+
+	it('sends nothing while the settings of the content structure are unchanged', () => {
+		const {container} = renderComponent();
+
+		expect(getStructuredDataInput(container)).not.toBeInTheDocument();
+	});
+
+	it('sends the settings once they differ from the content structure', async () => {
+		const {container} = renderComponent();
+
+		await userEvent.click(screen.getByRole('switch'));
+
+		expect(JSON.parse(getStructuredDataInput(container)!.value)).toEqual({
+			...STRUCTURED_DATA,
+			enabled: false,
+		});
+	});
+
+	it('sends nothing after mapping the same fields of the content structure again', async () => {
+		const {container} = renderComponent({
+			...STRUCTURED_DATA,
+			structuredDataProperties: [
+				{fieldKey: 'title', name: 'headline'},
+				{fieldKey: 'venue', name: 'name'},
+			],
+		});
+
+		await mapField(/^headline/, 'unmapped');
+
+		await userEvent.selectOptions(screen.getByLabelText('field'), 'title');
+		await userEvent.click(screen.getByText('map-content'));
+
+		expect(getStructuredDataInput(container)).not.toBeInTheDocument();
+	});
+
+	it('sends its own settings even when they are unchanged', () => {
+		const {container} = renderComponent(null, STRUCTURED_DATA);
+
+		expect(JSON.parse(getStructuredDataInput(container)!.value)).toEqual(
+			STRUCTURED_DATA
+		);
 	});
 
 	it('changes the type without asking when nothing is mapped', async () => {

@@ -16,7 +16,7 @@ import {
 	isSchemaOrgPropertyCompatible,
 } from '@liferay/layout-js-components-web';
 import {useId} from 'frontend-js-components-web';
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 
 import PropertyMappingPanel from './schema_org/PropertyMappingPanel';
 import {Field, Mappings, SelectedSource} from './schema_org/types';
@@ -36,16 +36,24 @@ type StructuredData = {
 	type: string;
 };
 
+const EMPTY_STRUCTURED_DATA: StructuredData = {
+	enabled: false,
+	structuredDataProperties: [],
+	type: '',
+};
+
 interface Props {
 	fields: Field[];
+	inheritedStructuredData?: StructuredData;
 	portletNamespace: string;
 	selectedSource: SelectedSource;
-	structuredData: StructuredData;
+	structuredData?: StructuredData;
 	types: SchemaOrgType[];
 }
 
 export default function SchemaOrgSettings({
 	fields,
+	inheritedStructuredData,
 	portletNamespace,
 	selectedSource,
 	structuredData,
@@ -54,13 +62,32 @@ export default function SchemaOrgSettings({
 	const enabledHelpTextId = useId();
 	const typeSelectId = useId();
 
-	const [enabled, setEnabled] = useState(structuredData.enabled);
-	const [mappings, setMappings] = useState<Mappings>(() =>
-		getInitialMappings({fields, structuredData, types})
+	const initialStructuredData =
+		structuredData ?? inheritedStructuredData ?? EMPTY_STRUCTURED_DATA;
+
+	const initialMappings = useMemo(
+		() =>
+			getInitialMappings({
+				fields,
+				structuredData: initialStructuredData,
+				types,
+			}),
+		[fields, initialStructuredData, types]
 	);
-	const [typeName, setTypeName] = useState(structuredData.type);
+
+	const [enabled, setEnabled] = useState(initialStructuredData.enabled);
+	const [mappings, setMappings] = useState<Mappings>(initialMappings);
+	const [typeName, setTypeName] = useState(initialStructuredData.type);
 
 	const type = types.find(({name}) => name === typeName);
+
+	const value = getStructuredDataValue({enabled, mappings, type});
+
+	const overridden =
+		Boolean(structuredData) ||
+		enabled !== initialStructuredData.enabled ||
+		typeName !== initialStructuredData.type ||
+		!isSameMappings(mappings, initialMappings);
 
 	const onTypeChange = async (name: string) => {
 		const nextType = types.find((type) => type.name === name);
@@ -88,20 +115,13 @@ export default function SchemaOrgSettings({
 
 	return (
 		<>
-			<input
-				name={`${portletNamespace}structuredData`}
-				type="hidden"
-				value={JSON.stringify({
-					enabled,
-					structuredDataProperties: type
-						? getStructuredDataProperties({
-								fieldKeys: mappings,
-								properties: type.properties,
-							})
-						: [],
-					type: type?.name ?? '',
-				})}
-			/>
+			{value && overridden ? (
+				<input
+					name={`${portletNamespace}structuredData`}
+					type="hidden"
+					value={value}
+				/>
+			) : null}
 
 			<ClayForm.Group className="mb-4">
 				<ClayToggle
@@ -210,6 +230,41 @@ function getInitialMappings({
 		),
 		properties: type?.properties ?? [],
 	});
+}
+
+function getStructuredDataValue({
+	enabled,
+	mappings,
+	type,
+}: {
+	enabled: boolean;
+	mappings: Mappings;
+	type?: SchemaOrgType;
+}) {
+	if (!type) {
+		return null;
+	}
+
+	return JSON.stringify({
+		enabled,
+		structuredDataProperties: getStructuredDataProperties({
+			fieldKeys: mappings,
+			properties: type.properties,
+		}),
+		type: type.name,
+	});
+}
+
+function isSameMappings(mappings: Mappings, otherMappings: Mappings) {
+	const propertyPaths = Object.keys(mappings);
+
+	return (
+		propertyPaths.length === Object.keys(otherMappings).length &&
+		propertyPaths.every(
+			(propertyPath) =>
+				mappings[propertyPath] === otherMappings[propertyPath]
+		)
+	);
 }
 
 function setMapping(
