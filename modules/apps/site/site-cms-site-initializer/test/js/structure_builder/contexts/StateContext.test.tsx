@@ -759,3 +759,96 @@ describe('StateContext base object definition', () => {
 		).toEqual(['width']);
 	});
 });
+
+describe('StateContext Schema.org data', () => {
+	it('Maps a property and unmaps it again', () => {
+		const field = buildField();
+
+		const {result} = renderState({
+			state: buildState({
+				children: [field],
+				schemaOrgData: {
+					enabled: true,
+					mappings: {description: {fieldUuid: field.uuid}},
+					type: 'Event',
+				},
+			}),
+		});
+
+		act(() => {
+			result.current.dispatch({
+				mapping: {fieldUuid: field.uuid},
+				propertyPath: 'name',
+				type: 'set-schema-org-mapping',
+			});
+		});
+
+		expect(result.current.state.structure.schemaOrgData).toEqual({
+			enabled: true,
+			mappings: {
+				description: {fieldUuid: field.uuid},
+				name: {fieldUuid: field.uuid},
+			},
+			type: 'Event',
+		});
+		expect(result.current.state.unsavedChanges).toBe(true);
+
+		act(() => {
+			result.current.dispatch({
+				propertyPath: 'name',
+				type: 'set-schema-org-mapping',
+			});
+		});
+
+		expect(result.current.state.structure.schemaOrgData).toEqual({
+			enabled: true,
+			mappings: {description: {fieldUuid: field.uuid}},
+			type: 'Event',
+		});
+	});
+
+	it('Ignores a mapping while no Schema.org type is selected', () => {
+		const field = buildField();
+
+		const {result} = renderState({state: buildState({children: [field]})});
+
+		act(() => {
+			result.current.dispatch({
+				mapping: {fieldUuid: field.uuid},
+				propertyPath: 'name',
+				type: 'set-schema-org-mapping',
+			});
+		});
+
+		expect(result.current.state.structure.schemaOrgData).toBeUndefined();
+	});
+
+	it('Replaces the Schema.org type and its mappings', () => {
+		const field = buildField();
+
+		const {result} = renderState({
+			state: buildState({
+				children: [field],
+				schemaOrgData: {
+					enabled: true,
+					mappings: {name: {fieldUuid: field.uuid}},
+					type: 'Event',
+				},
+			}),
+		});
+
+		act(() => {
+			result.current.dispatch({
+				schemaOrgData: {enabled: true, mappings: {}, type: 'Article'},
+				type: 'set-schema-org-data',
+			});
+		});
+
+		expect(result.current.state.structure.schemaOrgData).toEqual({
+			enabled: true,
+			mappings: {},
+			type: 'Article',
+		});
+		expect(result.current.state.unsavedChanges).toBe(true);
+	});
+});
