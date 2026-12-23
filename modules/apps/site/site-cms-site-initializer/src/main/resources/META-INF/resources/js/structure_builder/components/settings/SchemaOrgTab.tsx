@@ -33,7 +33,7 @@ export default function SchemaOrgTab() {
 		mappings: schemaOrgData?.mappings ?? {},
 	});
 
-	const types = config.schemaOrgTypes ?? [];
+	const types = config.layoutSEOStructuredDataTypes ?? [];
 
 	const type = types.find(({name}) => name === schemaOrgData?.type);
 

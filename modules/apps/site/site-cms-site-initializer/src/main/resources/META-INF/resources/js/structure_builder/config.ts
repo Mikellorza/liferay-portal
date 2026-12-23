@@ -12,13 +12,13 @@ export type Config = {
 	countries: CountryInfo[];
 	editStructureDisplayPageURL: string;
 	isReferenced: boolean;
+	layoutSEOStructuredDataTypes?: SchemaOrgType[];
 	objectFolderExternalReferenceCode:
 		| 'L_CMS_CONTENT_STRUCTURES'
 		| 'L_CMS_FILE_TYPES'
 		| 'L_CMS_STRUCTURE_REPEATABLE_GROUPS';
 	resetStructureDisplayPageURL: string;
 	resetTranslationDisplayPageURL: string;
-	schemaOrgTypes?: SchemaOrgType[];
 	spaceExternalReferenceCode: string;
 	structureBuilderURL: string;
 };

@@ -43,7 +43,9 @@ export default function StructureSettings() {
 
 	const [activeTab, setActiveTab] = useState(0);
 
-	const showSchemaOrgTab = Boolean(config.schemaOrgTypes?.length);
+	const showSchemaOrgTab = Boolean(
+		config.layoutSEOStructuredDataTypes?.length
+	);
 
 	useEffect(() => {
 		focusInvalidElement();
